@@ -70,13 +70,13 @@ function restoreOccurrence(subjectId, dateStr) {
 
 function getAttendanceRecord(subjectId, dateStr) {
     const semId = DB.getActiveSemesterId();
-    return DB.getAttendance().find(r => r.subjectId === subjectId && r.date === dateStr && r.semesterId === semId) || null;
+    return DB.getAttendance().find(r => r.subjectId === subjectId && r.date === dateStr && semId && r.semesterId === semId) || null;
 }
 
 function logQuickAttendance(subjectId, dateStr, status) {
     const semId = DB.getActiveSemesterId();
     const records = DB.getAttendance();
-    const existing = records.find(r => r.subjectId === subjectId && r.date === dateStr && r.semesterId === semId);
+    const existing = records.find(r => r.subjectId === subjectId && r.date === dateStr && semId && r.semesterId === semId);
     if (existing) {
         existing.status = status;
     }
@@ -98,7 +98,7 @@ function getSubjectGradeAvg(subjectId) {
 
 function getSubjectAttendanceRate(subjectId) {
     const semId = DB.getActiveSemesterId();
-    return summarizeAttendance(DB.getAttendance().filter(r => r.subjectId === subjectId && r.semesterId === semId)).rate;
+    return summarizeAttendance(DB.getAttendance().filter(r => r.subjectId === subjectId && semId && r.semesterId === semId)).rate;
 }
 
 // Init
@@ -115,6 +115,13 @@ function initSchedule() {
     renderAllViews();
     startTick();
     setupPinchZoom();
+    if (!window._scheduleAcademicCalendarBound) {
+        window._scheduleAcademicCalendarBound = true;
+        window.addEventListener('planner:academic-calendar-changed', () => {
+            setSchedView('day');
+            renderNav(); renderAllViews(); renderNextCard(); renderDaySummary();
+        });
+    }
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
             renderNextCard();
@@ -237,7 +244,7 @@ function getSubjectsForDay(date) {
         return [];
     const dayName = DAY_SHORT[date.getDay()];
     return DB.getSubjects()
-        .filter(s => s.semesterId === semId && !s.archived && s.days && s.days.includes(dayName))
+        .filter(s => semId && s.semesterId === semId && !s.archived && s.days && s.days.includes(dayName))
         .sort((a, b) => toMins(a.start) - toMins(b.start));
 }
 
@@ -265,13 +272,13 @@ function getSemesterEmptyState(date) {
 function getTasksDueToday(subjectId) {
     const today = isoDate(new Date());
     const semId = DB.getActiveSemesterId();
-    return DB.getTasks().filter(t => t.semesterId === semId && t.subjectId === subjectId && t.dueDate === today);
+    return DB.getTasks().filter(t => semId && t.semesterId === semId && t.subjectId === subjectId && t.dueDate === today);
 }
 
 function getAllTasksDueToday() {
     const today = isoDate(new Date());
     const semId = DB.getActiveSemesterId();
-    return DB.getTasks().filter(t => t.semesterId === semId && t.dueDate === today);
+    return DB.getTasks().filter(t => semId && t.semesterId === semId && t.dueDate === today);
 }
 
 // Next/current class logic (skips cancelled)
@@ -318,7 +325,7 @@ function detectConflicts(classes) {
 
 function detectAllWeekConflicts() {
     const semId = DB.getActiveSemesterId();
-    const allSubs = DB.getSubjects().filter(s => s.semesterId === semId && !s.archived);
+    const allSubs = DB.getSubjects().filter(s => semId && s.semesterId === semId && !s.archived);
     const conflictSubjectIds = new Set();
     DAY_SHORT.forEach(dayName => {
         const daySubs = allSubs.filter(s => s.days && s.days.includes(dayName));
@@ -583,7 +590,7 @@ function saveQuickAtt() {
 
 function clearQuickAtt(subjectId, dateStr) {
     const semId = DB.getActiveSemesterId();
-    const records = DB.getAttendance().filter(r => !(r.subjectId === subjectId && r.date === dateStr && r.semesterId === semId));
+    const records = DB.getAttendance().filter(r => !(r.subjectId === subjectId && r.date === dateStr && semId && r.semesterId === semId));
     DB.saveAttendance(records);
     const modal = bootstrap.Modal.getInstance(document.getElementById('quickAttModal'));
     if (modal)
@@ -670,7 +677,7 @@ function doCancel() {
     const reason = (document.getElementById('cancelReason')?.value || '').trim();
     const semId = DB.getActiveSemesterId();
     const records = DB.getAttendance();
-    const existing = records.find(r => r.subjectId === subjectId && r.date === dateStr && r.semesterId === semId);
+    const existing = records.find(r => r.subjectId === subjectId && r.date === dateStr && semId && r.semesterId === semId);
     if (existing) {
         existing.status = 'No Classes';
     }
@@ -687,7 +694,7 @@ function doCancel() {
 
 function doRestoreOccurrence(subjectId, dateStr) {
     const semId = DB.getActiveSemesterId();
-    const records = DB.getAttendance().filter(r => !(r.subjectId === subjectId && r.date === dateStr && r.semesterId === semId && r.status === 'No Classes'));
+    const records = DB.getAttendance().filter(r => !(r.subjectId === subjectId && r.date === dateStr && semId && r.semesterId === semId && r.status === 'No Classes'));
     DB.saveAttendance(records);
     restoreOccurrence(subjectId, dateStr);
     const modal = bootstrap.Modal.getInstance(document.getElementById('cancelModal'));
@@ -741,11 +748,11 @@ function renderDaySummary() {
     let timelineHtml = '';
     if (!classes.length) {
         const semesterState = getSemesterEmptyState(_selectedDate);
-        timelineHtml = `<div class="glass card-pad sch-empty-day fade-in">
+        timelineHtml = `<div class="glass empty-state sch-empty-day fade-in">
       <div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-calendar-x-2"></i></div>
-      <div class="mt-2 fw-bold" style="color:var(--text)">${semesterState ? semesterState.title : `No Classes ${isToday ? 'Today' : 'This Day'}`}</div>
-      ${semesterState ? (semesterState.detail ? `<div class="sch-empty-copy">${semesterState.detail}</div>` : '') : `<div class="sch-empty-copy">You have no scheduled classes for ${DAY_LONG[_selectedDate.getDay()]}.</div>`}
-      <div class="sch-subject-empty-copy">Add a subject manually, or use your program curriculum to bring your subjects into this semester.</div>
+      <strong class="empty-state-title">${semesterState ? semesterState.title : `No Classes ${isToday ? 'Today' : 'This Day'}`}</strong>
+      ${semesterState ? (semesterState.detail ? `<span class="empty-state-sub">${semesterState.detail}</span>` : '') : `<span class="empty-state-sub">You have no scheduled classes for ${DAY_LONG[_selectedDate.getDay()]}.</span>`}
+      <span class="empty-state-sub sch-subject-empty-copy">Add a subject manually, or use your program curriculum to bring your subjects into this semester.</span>
       <div class="sch-subject-empty-actions"><button class="btn btn-accent btn-sm" onclick="openSubjectModal()"><i class="icon-lucide-plus me-1" aria-hidden="true"></i>Add Subject</button><a class="btn btn-ghost btn-sm" href="curriculum.html"><i class="icon-lucide-book-open me-1" aria-hidden="true"></i>Use Curriculum</a></div>
     </div>`;
     }
@@ -875,7 +882,7 @@ function renderTimetable() {
     updateZoomUI();
     const wrap = document.getElementById('ttGrid');
     const semId = DB.getActiveSemesterId();
-    const allSubs = DB.getSubjects().filter(s => s.semesterId === semId && !s.archived);
+    const allSubs = DB.getSubjects().filter(s => semId && s.semesterId === semId && !s.archived);
     const startHour = 6, endHour = 21;
     const today = new Date();
     const nm = nowMins();
@@ -884,10 +891,10 @@ function renderTimetable() {
     const conflictIds = detectAllWeekConflicts();
     const selectedDayName = DAY_SHORT[_selectedDate.getDay()];
     if (!allSubs.length) {
-        wrap.innerHTML = `<div class="sch-empty-day" style="min-height:200px">
+        wrap.innerHTML = `<div class="empty-state sch-empty-day">
       <div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-calendar-days"></i></div>
-      <div class="mt-2 fw-bold" style="color:var(--text)">No Classes Scheduled</div>
-      <div class="text-faint" style="font-size:.85rem">Add subjects to see your weekly timetable.</div>
+      <strong class="empty-state-title">No Classes Scheduled</strong>
+      <span class="empty-state-sub">Add subjects to see your weekly timetable.</span>
     </div>`;
         return;
     }
@@ -1040,7 +1047,7 @@ function computeOverlaps(classes) {
 // Show imported subjects that still need schedule details in both schedule views.
 function getCurriculumSetupHtml() {
     const semId = DB.getActiveSemesterId();
-    const pending = DB.getSubjects().filter(s => s.semesterId === semId && !s.archived && s.source === 'curriculum' && s.setupStatus === 'needs_setup');
+    const pending = DB.getSubjects().filter(s => semId && s.semesterId === semId && !s.archived && s.source === 'curriculum' && s.setupStatus === 'needs_setup');
     if (!pending.length) return '';
     return `<div class="glass card-pad sch-curriculum-setup mb-3" aria-live="polite">
       <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mb-3">
@@ -1080,10 +1087,10 @@ function renderListView() {
             s.professor.toLowerCase().includes(q) || s.room.toLowerCase().includes(q));
     const sem = DB.getActiveSemester();
     if (!list.length) {
-        wrap.innerHTML = `<div class="col-12"><div class="glass card-pad text-center py-4 sch-empty-day">
+        wrap.innerHTML = `<div class="col-12"><div class="glass empty-state sch-empty-day sch-empty-subject">
       <div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-book-x"></i></div>
-      <strong>${sem ? `No subjects for ${sem.schoolYear} · ${sem.name}` : 'No subjects yet'}</strong>
-      <div class="sch-subject-empty-copy">Add a subject manually, or use your program curriculum to bring your subjects into this semester.</div>
+      <strong class="empty-state-title">${sem ? `No subjects for ${sem.schoolYear} · ${sem.name}` : 'No subjects yet'}</strong>
+      <span class="empty-state-sub sch-subject-empty-copy">Add a subject manually, or use your program curriculum to bring your subjects into this semester.</span>
       ${!showArchived ? `<div class="sch-subject-empty-actions"><button class="btn btn-accent btn-sm" onclick="openSubjectModal()"><i class="icon-lucide-plus me-1" aria-hidden="true"></i>Add Manually</button><a class="btn btn-ghost btn-sm" href="curriculum.html"><i class="icon-lucide-book-open me-1" aria-hidden="true"></i>Use Curriculum</a></div>` : ''}
     </div></div>`;
         return;
@@ -1227,7 +1234,7 @@ function deleteSubject(id) {
             if (subjectModal)
                 bootstrap.Modal.getOrCreateInstance(subjectModal).hide();
             Toast.show('Subject deleted');
-            renderAllViews();
+            document.dispatchEvent(new CustomEvent('subjects:changed'));
         }
     });
 }
@@ -1243,7 +1250,7 @@ function duplicateSubject(id) {
         return;
     }
     Toast.show('Subject duplicated');
-    renderAllViews();
+    document.dispatchEvent(new CustomEvent('subjects:changed'));
 }
 
 function archiveSubject(id) {
@@ -1257,7 +1264,7 @@ function archiveSubject(id) {
         return;
     }
     Toast.show(s.archived ? 'Subject archived' : 'Subject restored');
-    renderAllViews();
+    document.dispatchEvent(new CustomEvent('subjects:changed'));
 }
 
 // Pinch-to-zoom for timetable
@@ -1287,4 +1294,7 @@ function setupPinchZoom() {
 }
 
 function escapeHtml(s) { return escHtml(s); }
-document.addEventListener('subjects:changed', function () { renderAllViews(); });
+document.addEventListener('subjects:changed', function () {
+    renderNav();
+    renderAllViews();
+});

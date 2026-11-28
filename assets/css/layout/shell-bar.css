@@ -1,5 +1,21 @@
 /* Top bar: brand on the left; profile circle + sidebar toggle on the right. */
 
+.app-brand-logo {
+    display: block;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 2.1rem;
+    object-fit: contain;
+    object-position: left center;
+}
+
+[data-theme="dark"] .app-brand-logo,
+[data-theme="amoled"] .app-brand-logo {
+    filter: invert(1);
+}
+
 /* position: fixed instead of sticky — deliberately. */
 .shell-bar {
     position: fixed;
@@ -494,6 +510,43 @@
 
 .shell-semester-status .lucide-icon {
     font-size: 0.72rem;
+}
+
+.shell-semester-status-empty {
+    background: var(--surface);
+    color: var(--text-faint);
+    border-color: var(--border);
+}
+
+.academic-period-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 var(--space-3);
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-size: .76rem;
+    line-height: 1.4;
+}
+
+.academic-period-banner > .lucide-icon {
+    flex: 0 0 auto;
+    color: rgb(var(--accent));
+}
+
+.academic-period-banner > span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.academic-period-banner strong {
+    color: var(--text);
+    font-size: .8rem;
+    font-weight: 650;
 }
 
 /* Logout row, shared by the header popup and the sidebar footer menu — same */
