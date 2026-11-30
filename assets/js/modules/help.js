@@ -85,7 +85,7 @@
 
             var subject = link.closest('#faq-security-report')
                 ? 'Security or privacy issue'
-                : 'QCU Student Planner support';
+                : 'Kyusiyu Student Planner support';
 
             link.setAttribute('data-mailto', link.getAttribute('href'));
             link.href = gmailComposeUrl(address, subject);

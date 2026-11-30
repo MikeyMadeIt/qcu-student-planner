@@ -1594,7 +1594,7 @@ function exportAttendancePDF() {
   @media(max-width:600px){body{padding:14px}.stat-row{grid-template-columns:repeat(3,minmax(0,1fr))}table{font-size:7pt}th,td{padding:4px}}
   @media print{body{padding:0;max-width:none;box-shadow:none}.stat-row{break-inside:avoid}}
 </style></head><body>
-<header><h1>QCU Student Planner</h1><div class="sub">Attendance Report · ${escapeAttHtml(semLabel)}${studentName ? ' · ' + escapeAttHtml(studentName) : ''}</div></header>
+<header><h1>Kyusiyu Student Planner</h1><div class="sub">Attendance Report · ${escapeAttHtml(semLabel)}${studentName ? ' · ' + escapeAttHtml(studentName) : ''}</div></header>
 <h2>Overall Attendance</h2>
 <div class="stat-row">
   <div class="stat-box"><div class="val">${escapeAttHtml(overallRate)}</div><div class="lbl">Overall Rate</div></div>
@@ -1623,7 +1623,7 @@ ${subRows.length ? `<h2>Subject Summary</h2>
     <td>${escapeAttHtml(r.notes || '')}</td>
   </tr>`;
     }).join('')}</tbody></table>
-<div class="generated">Generated ${escapeAttHtml(new Date().toLocaleString())} · QCU Student Planner</div>
+<div class="generated">Generated ${escapeAttHtml(new Date().toLocaleString())} · Kyusiyu Student Planner</div>
 </body></html>`;
     const win = window.open('', '_blank');
     if (!win) {
