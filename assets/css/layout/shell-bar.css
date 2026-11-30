@@ -11,9 +11,24 @@
     object-position: left center;
 }
 
-[data-theme="dark"] .app-brand-logo,
-[data-theme="amoled"] .app-brand-logo {
-    filter: invert(1);
+/* The supplied wordmarks have theme-specific ink colors. Swap the actual
+   artwork so theme changes remain crisp and never invert logo details. */
+.app-brand-logo--light { display: none; }
+.app-brand-logo--dark { display: block; }
+html[data-theme="light"] .app-brand-logo--light { display: block; }
+html[data-theme="light"] .app-brand-logo--dark { display: none; }
+html[data-theme="dark"] .app-brand-logo--light,
+html[data-theme="amoled"] .app-brand-logo--light { display: none; }
+html[data-theme="dark"] .app-brand-logo--dark,
+html[data-theme="amoled"] .app-brand-logo--dark { display: block; }
+
+@media (max-width: 991.98px) {
+    .mobile-shell-brand .app-brand-logo {
+        width: min(7.25rem, 33vw);
+        height: 2rem;
+        max-height: 2rem;
+        object-fit: contain;
+    }
 }
 
 /* position: fixed instead of sticky — deliberately. */

@@ -251,7 +251,7 @@ function renderClock() {
     const progress = Math.max(0, Math.min(1, remaining() / sessionDuration()));
     widget.querySelector('#pomodoroRingProgress').style.strokeDashoffset = String(100 * (1 - progress));
     document.querySelectorAll('.pomodoro-header-time').forEach(node => { node.textContent = value; node.hidden = !state.running; });
-    document.title = state.running ? `${value} · ${LABELS[state.session]} · QCU Student Planner` : document.title.replace(/^\d{2}:\d{2} · (Focus|Short break|Long break) · /, '');
+    document.title = state.running ? `${value} · ${LABELS[state.session]} · Kyusiyu Student Planner` : document.title.replace(/^\d{2}:\d{2} · (Focus|Short break|Long break) · /, '');
 }
 function render() {
     if (!widget?.isConnected) return;

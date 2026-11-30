@@ -1,4 +1,4 @@
--- Centralized academic calendar for QCU Student Planner.
+-- Centralized academic calendar for Kyusiyu Student Planner.
 --
 -- Existing public.semesters rows are per-user historical periods and are
 -- preserved. The same table is extended with university-wide rows
