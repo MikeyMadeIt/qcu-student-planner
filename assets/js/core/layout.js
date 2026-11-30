@@ -498,8 +498,8 @@ function renderAdminShellBar(activeKey, admin) {
     bar.id = 'shellBar';
     bar.className = 'shell-bar';
     bar.innerHTML = `
-        <a class="mobile-shell-brand" href="../admin/dashboard.html" aria-label="QCU Planner Admin home">
-            <span class="dot"><i class="icon-lucide-shield-lock" aria-hidden="true"></i></span>
+        <a class="mobile-shell-brand" href="../admin/dashboard.html" aria-label="Kyusiyu Student Planner admin home">
+            <img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner">
             <span>Planner Admin</span>
         </a>
         <div class="shell-bar-left">
@@ -565,8 +565,8 @@ function renderShellBar(activeKey) {
     bar.id = 'shellBar';
     bar.className = 'shell-bar';
     bar.innerHTML = `
-        <a class="mobile-shell-brand" href="../app/dashboard.html" aria-label="QCU Student Planner home">
-            <img class="app-brand-logo" src="../../images/logo/kyusiyu-student-planner.png" alt="Kyusiyu Student Planner">
+        <a class="mobile-shell-brand" href="../app/dashboard.html" aria-label="Kyusiyu Student Planner home">
+            <img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner">
         </a>
         <div class="shell-bar-left">
             <button type="button" class="shell-menu-btn" data-sidebar-toggle aria-haspopup="true"
@@ -879,8 +879,8 @@ function renderShell(activeKey, admin) {
         const initial = escHtml(name.charAt(0).toUpperCase() || 'S');
         let hasMenuHeading = false;
         let sidebarHtml = isAdminArea
-            ? '<div class="brand" role="banner"><span class="dot"><i class="icon-lucide-shield-lock" aria-hidden="true"></i></span> Planner Admin</div>'
-            : `<div class="brand" role="banner"><img class="app-brand-logo" src="../../images/logo/kyusiyu-student-planner.png" alt="Kyusiyu Student Planner"></div>`;
+            ? '<div class="brand" role="banner"><img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner"> Planner Admin</div>'
+            : `<div class="brand" role="banner"><img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner"></div>`;
         sidebarHtml += `<nav class="sidebar-nav" aria-label="Main navigation">`;
         sidebarGroups.forEach((g, index) => {
             const groupId = `sidebarGroup${index}`;

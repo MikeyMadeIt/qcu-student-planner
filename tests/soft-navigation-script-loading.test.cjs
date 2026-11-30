@@ -295,12 +295,12 @@ test('external load and runtime failures reach the existing full-page fallback',
             };
             const destinationMain = {
                 className: 'main-content', id: 'main-content', childNodes: [],
-                ownerDocument: { title: 'Destination · QCU Planner' },
+                ownerDocument: { title: 'Destination · Kyusiyu Planner' },
                 querySelector: () => null,
             };
             const scripts = [sourceScript({ src: '/assets/page.js' })];
             const parsedPage = {
-                title: 'Destination · QCU Planner',
+                title: 'Destination · Kyusiyu Planner',
                 body: { children: [] },
                 querySelector(selector) {
                     if (selector === '.main-content') return destinationMain;
@@ -312,7 +312,7 @@ test('external load and runtime failures reach the existing full-page fallback',
                     return selector.startsWith('script') ? scripts : [];
                 },
             };
-            harness.document.title = 'Current · QCU Planner';
+            harness.document.title = 'Current · Kyusiyu Planner';
             harness.document.querySelector = selector => selector === '.main-content' ? currentMain : null;
             harness.context.DOMParser = class { parseFromString() { return parsedPage; } };
             harness.context.fetch = async () => ({
@@ -364,12 +364,12 @@ test('inline initializer runtime failures reach the full-page fallback', async (
     };
     const destinationMain = {
         className: 'main-content', id: 'main-content', childNodes: [],
-        ownerDocument: { title: 'Destination · QCU Planner' },
+        ownerDocument: { title: 'Destination · Kyusiyu Planner' },
         querySelector: () => null,
     };
     const scripts = [sourceScript({ text: 'throw new Error("inline page script failed")' })];
     const parsedPage = {
-        title: 'Destination · QCU Planner',
+        title: 'Destination · Kyusiyu Planner',
         body: { children: [] },
         querySelector(selector) {
             if (selector === '.main-content') return destinationMain;
@@ -378,7 +378,7 @@ test('inline initializer runtime failures reach the full-page fallback', async (
         },
         querySelectorAll(selector) { return selector.startsWith('script') ? scripts : []; },
     };
-    harness.document.title = 'Current · QCU Planner';
+    harness.document.title = 'Current · Kyusiyu Planner';
     harness.document.querySelector = selector => selector === '.main-content' ? currentMain : null;
     harness.context.DOMParser = class { parseFromString() { return parsedPage; } };
     harness.context.fetch = async () => ({
