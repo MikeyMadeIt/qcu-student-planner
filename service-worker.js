@@ -1,15 +1,21 @@
-/* QCU Student Planner service worker.
+/* Kyusiyu Student Planner service worker.
    - Network-first for pages, scripts and styles so updates are never held back by the cache.
    - Cache-first only for images, icons and pinned CDN files.
    - Auth and admin pages and non-GET requests are never cached. */
 
-const CACHE = 'qcu-planner-v10';
+const CACHE = 'kyusiyu-planner-v12';
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 let supabaseSdkInFlight = null;
 const PRECACHE = [
     'manifest.json',
     'assets/icons/icon-192.png',
     'assets/icons/icon-512.png',
+    'assets/icons/favicon-16x16.png',
+    'assets/icons/favicon-32x32.png',
+    'assets/icons/favicon.ico',
+    'assets/icons/apple-touch-icon.png',
+    'assets/icons/icon-maskable-192.png',
+    'assets/icons/icon-maskable-512.png',
     'assets/icons/lucide-sprite.svg',
 ];
 // Keep every personalized application shell out of Cache Storage. Vercel sets

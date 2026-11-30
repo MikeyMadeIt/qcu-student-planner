@@ -1,5 +1,5 @@
 -- Fix the task ownership trigger installed by earlier security migrations.
--- `tasks` has no syllabus_week_id column in QCU Student Planner, so referencing
+-- `tasks` has no syllabus_week_id column in Kyusiyu Student Planner, so referencing
 -- NEW.syllabus_week_id raises a runtime record-field error on every task write.
 -- Keep the ownership and semester checks that apply to the actual task schema.
 
