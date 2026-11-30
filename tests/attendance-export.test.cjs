@@ -55,7 +55,7 @@ test('attendance CSV is a quoted data export with headers, filename, and escaped
 test('attendance PDF builds a safe paginated print report and invokes the browser print flow', () => {
   const testApp = createExportContext(sampleRecords);
   testApp.context.exportAttendancePDF();
-  assert.match(testApp.getReport(), /QCU Student Planner/);
+  assert.match(testApp.getReport(), /Kyusiyu Student Planner/);
   assert.match(testApp.getReport(), /thead\{display:table-header-group\}/);
   assert.match(testApp.getReport(), /Lab, &quot;bring&quot; &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.equal(testApp.getPrintCount(), 1);
