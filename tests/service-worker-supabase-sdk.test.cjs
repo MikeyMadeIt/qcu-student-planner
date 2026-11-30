@@ -37,7 +37,7 @@ function makeWorker(fetchImpl, initialEntries = []) {
     };
     const caches = {
         async open(name) {
-            assert.equal(name, 'qcu-planner-v10');
+            assert.equal(name, 'kyusiyu-planner-v11');
             return cache;
         },
         async match(request) {
