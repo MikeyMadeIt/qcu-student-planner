@@ -63,7 +63,7 @@ function updateShellForRoute(main, destinationMain, url) {
         titleNode.textContent = title;
         titleNode.title = title;
     }
-    document.title = destinationMain.ownerDocument.title || 'QCU Student Planner';
+    document.title = destinationMain.ownerDocument.title || 'Kyusiyu Student Planner';
 
     document.querySelectorAll('#sidebar .nav-link[href], #mobileAppNavMenu a[href]').forEach(link => {
         let linkUrl;

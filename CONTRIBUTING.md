@@ -1,9 +1,9 @@
 
-# Contributing to QCU Student Planner
+# Contributing to Kyusiyu Student Planner
 
-Thank you for your interest in contributing to QCU Student Planner!
+Thank you for your interest in contributing to Kyusiyu Student Planner!
 
-QCU Student Planner is a student-developed web application designed to help students organize their academic tasks, manage their schedules, track their progress, and improve their study experience.
+Kyusiyu Student Planner is a student-developed web application designed to help students organize their academic tasks, manage their schedules, track their progress, and improve their study experience.
 
 We welcome contributions from team members and other developers who want to help improve the project.
 
@@ -283,7 +283,7 @@ If you are unsure about an implementation decision, ask before making changes th
 
 ## Recognition
 
-Every meaningful contribution helps improve QCU Student Planner.
+Every meaningful contribution helps improve Kyusiyu Student Planner.
 
 We appreciate contributions involving:
 
@@ -295,10 +295,10 @@ We appreciate contributions involving:
 - Testing and quality assurance.
 - Suggestions and feedback.
 
-Thank you for helping us build and improve QCU Student Planner!
+Thank you for helping us build and improve Kyusiyu Student Planner!
 
 ---
 
 **Project Note**
 
-QCU Student Planner is an independent student-developed project. It is not an official application of Quezon City University and is not affiliated with or endorsed by the university.
+Kyusiyu Student Planner is an independent student-developed project. It is not an official application of Quezon City University and is not affiliated with or endorsed by the university.
