@@ -9,7 +9,7 @@ const finishProfile = fs.readFileSync('pages/auth/finish-profile.html', 'utf8');
 const authCss = fs.readFileSync('assets/css/pages/auth.css', 'utf8');
 
 test('mobile login retains QCU sign-in and legal links without the independent-project disclaimer', () => {
-  assert.match(login, /images\/logo\/kyusiyu-student-planner\.png/);
+  assert.match(login, /images\/logo\/kyusiyu-logo-dark\.svg/);
   assert.match(login, /data-theme-toggle/);
   assert.match(login, /data-google-signin/);
   assert.match(login, /Sign in to continue/);

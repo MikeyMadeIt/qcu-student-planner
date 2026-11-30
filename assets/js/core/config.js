@@ -1,6 +1,6 @@
 // Front-end configuration (ES module). Contains no secrets.
 export const APP_CONFIG = Object.freeze({
-    appName: 'QCU Student Planner',
+    appName: 'Kyusiyu Student Planner',
     registrationOptionsUrl: '../../assets/data/registration-options.json',
     registrationPreviewFlag: 'qcu.registrationPreview',
     supabaseUrl: 'https://pjafmgabajqqozdxhzvz.supabase.co',
