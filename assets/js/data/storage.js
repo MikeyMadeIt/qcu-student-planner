@@ -9,7 +9,6 @@ const DB_KEYS = {
     gwaCalc: 'sp_gwa_calc',
     settings: 'sp_settings',
     semester: 'sp_semester',
-    pomodoro: 'sp_pomodoro_stats',
     calendarEvents: 'sp_calendar_events',
     semesters: 'sp_semesters',
     activeSemesterId: 'sp_active_semester_id',
@@ -31,7 +30,14 @@ const uid = () => {
 function readKey(key, fallback) {
     try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        // Guard against corrupt/legacy shapes (e.g. an object where a list is
+        // expected) so callers can always use .filter/.find/spread safely.
+        if (Array.isArray(fallback) && !Array.isArray(parsed)) return fallback;
+        if (fallback && typeof fallback === 'object' && !Array.isArray(fallback) &&
+            (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))) return fallback;
+        return parsed;
     }
     catch (e) {
         console.warn('DB read failed', key, e);
@@ -308,7 +314,11 @@ const DB = {
     getActiveGrades() { const id = this.getActiveSemesterId(); return id ? this.getGradesForSemester(id) : []; },
     getActiveTasks() { const id = this.getActiveSemesterId(); return id ? this.getTasksForSemester(id) : []; },
     getActiveNotes() { const id = this.getActiveSemesterId(); return id ? this.getNotesForSemester(id) : []; },
-    getSubjects() { return readKey(DB_KEYS.subjects, []); },
+    getSubjects() {
+        return readKey(DB_KEYS.subjects, []).map(s =>
+            s && typeof s === 'object' && !/^#[0-9a-f]{6}$/i.test(s.color || '')
+                ? { ...s, color: SUBJECT_COLORS[0] } : s);
+    },
     saveSubjects(list) { return writeKey(DB_KEYS.subjects, list); },
     getSubject(id) { return this.getSubjects().find(s => s.id === id); },
     getTasks() { return readKey(DB_KEYS.tasks, []); },
@@ -322,13 +332,17 @@ const DB = {
     getGwaCalcRows() { return readKey(DB_KEYS.gwaCalc, []); },
     saveGwaCalcRows(list) { return writeKey(DB_KEYS.gwaCalc, list); },
     getCancelledOccurrences() {
-        try { return JSON.parse(localStorage.getItem('sp_cancelled_occurrences') || '[]'); }
+        try { const v = JSON.parse(localStorage.getItem('sp_cancelled_occurrences') || '[]'); return Array.isArray(v) ? v : []; }
         catch (e) { return []; }
     },
     saveCancelledOccurrences(list) {
         try { localStorage.setItem('sp_cancelled_occurrences', JSON.stringify(list)); } catch (e) { /* ignore */ }
     },
-    getCalendarEvents() { return readKey(DB_KEYS.calendarEvents, []); },
+    getCalendarEvents() {
+        return readKey(DB_KEYS.calendarEvents, []).map(e =>
+            e && typeof e === 'object' && e.color && !/^#[0-9a-f]{6}$/i.test(e.color)
+                ? { ...e, color: SUBJECT_COLORS[0] } : e);
+    },
     saveCalendarEvents(list) { return writeKey(DB_KEYS.calendarEvents, list); },
     // Only ever returns the known schema (DEFAULT_SETTINGS' keys) even if
     // `stored` (local cache, or whatever was last pulled from Supabase's
@@ -358,17 +372,18 @@ const DB = {
     },
     getSemester() { return this.getActiveSemester(); },
     saveSemester(s) { return writeKey(DB_KEYS.semester, s); },
-    getPomo() { return readKey(DB_KEYS.pomodoro, { sessionsToday: 0, totalFocusMinutes: 0, lastDate: new Date().toDateString(), history: [] }); },
-    savePomo(p) { return writeKey(DB_KEYS.pomodoro, p); },
     clearPrivateCacheOnSignOut() {
-        Object.keys(DB_KEYS).forEach(k => {
-            if (k === 'settings') return;
-            localStorage.removeItem(DB_KEYS[k]);
-        });
-        ['sp_program_code', 'sp_cloud_last_user_id',
-         'sp_cancelled_occurrences', 'sp_cloud_dirty_subjects', 'sp_cloud_dirty_attendance',
-         'sp_cloud_dirty_grades', 'sp_cloud_dirty_semesters', 'sp_cloud_dirty_tasks', 'sp_cloud_dirty_collections']
-            .forEach(k => localStorage.removeItem(k));
+        // Remove every planner-owned key so the next account on a shared
+        // device inherits nothing private. Appearance settings are kept
+        // intentionally (theme/accent are device preferences, not user data).
+        const keep = new Set([DB_KEYS.settings, 'sp_pending_appearance']);
+        const owned = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && (key.startsWith('sp_') || key.startsWith('qcu-') || key.startsWith('qcu.')) && !keep.has(key))
+                owned.push(key);
+        }
+        owned.forEach(k => localStorage.removeItem(k));
     },
     resetAll() {
         Object.values(DB_KEYS).forEach(k => localStorage.removeItem(k));
@@ -380,9 +395,7 @@ const DB = {
     }
 };
 
-function academicDateKey() {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-}
+// academicDateKey() is defined once in assets/js/utils/dates.js (loaded before this file).
 
 DB.init();
 

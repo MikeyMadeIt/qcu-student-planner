@@ -467,13 +467,13 @@ async function refreshInboxPreview({ refreshList = true, throttle = false } = {}
 let inboxBadgeChannelStarted = false;
 async function setupInboxBadgeRealtime() {
     if (inboxBadgeChannelStarted) return;
-    inboxBadgeChannelStarted = true;
     try {
         const { getSupabase } = await import('./supabase-client.js');
         const supabase = getSupabase();
         const { data } = await supabase.auth.getSession();
         const userId = data && data.session && data.session.user && data.session.user.id;
-        if (!userId) return;
+        if (!userId) return; // retry on a later call once a session exists
+        inboxBadgeChannelStarted = true;
         supabase.channel(`student-inbox-nav-${userId}`)
             .on('postgres_changes', {
                 event: '*', schema: 'public', table: 'admin_message_recipients',
@@ -485,12 +485,32 @@ async function setupInboxBadgeRealtime() {
     }
 }
 
+// The shell bar title is the page <h1> only when the page has no static one;
+// otherwise it is a plain label so pages never end up with two <h1>s.
+function shellTitleTag(main) {
+    return main && main.querySelector('h1.page-title') ? 'p' : 'h1';
+}
+
+function ensureSkipLink(main) {
+    if (!main) return;
+    if (!main.id) main.id = 'main';
+    main.setAttribute('tabindex', '-1');
+    if (document.querySelector('.skip-link')) return;
+    const link = document.createElement('a');
+    link.className = 'skip-link';
+    link.href = '#' + main.id;
+    link.textContent = 'Skip to content';
+    document.body.insertBefore(link, document.body.firstChild);
+}
+
 // Admin header bar: sidebar toggle + dynamic page title on the left; theme toggle,
 function renderAdminShellBar(activeKey, admin) {
     const main = document.querySelector('.main-content');
     if (!main || document.getElementById('shellBar'))
         return;
     const pageTitle = PAGE_TITLES[activeKey] || 'Admin';
+    const titleTag = shellTitleTag(main);
+    ensureSkipLink(main);
     const roleLabel = admin && admin.role ? admin.role.replace(/_/g, ' ').toUpperCase() : '';
     const name = (admin && admin.full_name) || 'Administrator';
     const initial = escHtml(name.charAt(0).toUpperCase() || 'A');
@@ -507,7 +527,7 @@ function renderAdminShellBar(activeKey, admin) {
                 aria-expanded="false" aria-controls="mobileAppNavMenu" aria-label="Open navigation">
                 <i class="icon-lucide-panel-left" aria-hidden="true"></i>
             </button>
-            <h1 class="shell-page-title" id="shellPageTitle" title="${escHtml(pageTitle)}">${escHtml(pageTitle)}</h1>
+            <${titleTag} class="shell-page-title" id="shellPageTitle" title="${escHtml(pageTitle)}">${escHtml(pageTitle)}</${titleTag}>
         </div>
         <div class="mobile-shell-actions">
             <div class="mobile-theme-menu" id="mobileThemeMenu">
@@ -561,6 +581,8 @@ function renderShellBar(activeKey) {
     const name = (settings.name || '').trim() || 'Student';
     const initial = escHtml(name.charAt(0).toUpperCase() || 'S');
     const pageTitle = PAGE_TITLES[activeKey] || 'Dashboard';
+    const titleTag = shellTitleTag(main);
+    ensureSkipLink(main);
     const bar = document.createElement('header');
     bar.id = 'shellBar';
     bar.className = 'shell-bar';
@@ -573,7 +595,7 @@ function renderShellBar(activeKey) {
                 aria-expanded="false" aria-controls="mobileAppNavMenu" aria-label="Open navigation">
                 <i class="icon-lucide-panel-left" aria-hidden="true"></i>
             </button>
-            <h1 class="shell-page-title" id="shellPageTitle" title="${escHtml(pageTitle)}">${escHtml(pageTitle)}</h1>
+            <${titleTag} class="shell-page-title" id="shellPageTitle" title="${escHtml(pageTitle)}">${escHtml(pageTitle)}</${titleTag}>
         </div>
         <div class="mobile-shell-actions">
             <button type="button" class="mobile-shell-icon-btn pomodoro-mobile-trigger" data-pomodoro-trigger aria-label="Open Pomodoro timer" title="Pomodoro timer" aria-expanded="false">
@@ -879,8 +901,8 @@ function renderShell(activeKey, admin) {
         const initial = escHtml(name.charAt(0).toUpperCase() || 'S');
         let hasMenuHeading = false;
         let sidebarHtml = isAdminArea
-            ? '<div class="brand" role="banner"><img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner"> Planner Admin</div>'
-            : `<div class="brand" role="banner"><img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner"></div>`;
+            ? '<div class="brand"><img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner"> Planner Admin</div>'
+            : `<div class="brand"><img class="app-brand-logo app-brand-logo--light" src="../../assets/images/logo/qcu-student-planner-wordmark-light.png" alt="Kyusiyu Student Planner"><img class="app-brand-logo app-brand-logo--dark" src="../../assets/images/logo/qcu-student-planner-wordmark-dark.png" alt="Kyusiyu Student Planner"></div>`;
         sidebarHtml += `<nav class="sidebar-nav" aria-label="Main navigation">`;
         sidebarGroups.forEach((g, index) => {
             const groupId = `sidebarGroup${index}`;
@@ -1230,11 +1252,13 @@ function startClock(clockEl, dateEl, greetEl) {
         }
     }
     tick();
-    setInterval(tick, 1000);
-}
-function openQuickAdd(type) {
-    if (window.quickAddHandlers && window.quickAddHandlers[type])
-        window.quickAddHandlers[type]();
-    else
-        window.location.href = type === 'task' ? '../app/tasks.html?new=1' : '../app/dashboard.html';
+    if (window._shellClockTimer) clearInterval(window._shellClockTimer);
+    window._shellClockTimer = setInterval(() => {
+        if (clockEl && !clockEl.isConnected) {
+            clearInterval(window._shellClockTimer);
+            window._shellClockTimer = null;
+            return;
+        }
+        tick();
+    }, 1000);
 }

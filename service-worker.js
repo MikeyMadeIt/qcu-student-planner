@@ -3,7 +3,7 @@
    - Cache-first only for images, icons and pinned CDN files.
    - Auth and admin pages and non-GET requests are never cached. */
 
-const CACHE = 'kyusiyu-planner-v12';
+const CACHE = 'kyusiyu-planner-v13';
 const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
 let supabaseSdkInFlight = null;
 const PRECACHE = [
@@ -22,7 +22,13 @@ const PRECACHE = [
 // no-store too, but the service worker must enforce this across deployments.
 const NEVER_CACHE = ['/pages/auth/', '/pages/admin/', '/pages/app/'];
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => { }));
+    // Cache entries individually so one missing file cannot silently
+    // discard the whole precache.
+    event.waitUntil(caches.open(CACHE).then((c) => Promise.all(
+        PRECACHE.map((url) => c.add(url).catch((error) => {
+            console.warn('Precache failed', url, error);
+        }))
+    )));
     self.skipWaiting();
 });
 
@@ -32,10 +38,12 @@ self.addEventListener('activate', (event) => {
         .then(() => self.clients.claim()));
 });
 
-function store(req, res) {
+function store(req, res, event) {
     if (res && res.status === 200 && !/no-store/i.test(res.headers.get('Cache-Control') || '')) {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
+        const put = caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => { });
+        // Keep the worker alive until the write lands.
+        if (event && typeof event.waitUntil === 'function') event.waitUntil(put);
     }
     return res;
 }
@@ -147,9 +155,32 @@ self.addEventListener('fetch', (event) => {
     if (sameOrigin && NEVER_CACHE.some((p) => url.pathname.includes(p)))
         return;
     const isStatic = isCdn || /\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(url.pathname);
-    if (isStatic) {
-        event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => store(req, res))));
+    if (isStatic && sameOrigin) {
+        // Stale-while-revalidate for same-origin images/icons so a replaced
+        // file under the same name eventually refreshes without a cache bump.
+        event.respondWith(caches.match(req).then((hit) => {
+            const network = fetch(req).then((res) => store(req, res, event)).catch(() => hit);
+            return hit || network;
+        }));
         return;
     }
-    event.respondWith(fetch(req).then((res) => store(req, res)).catch(() => caches.match(req).then((hit) => hit || new Response('Offline', { status: 503 }))));
+    if (isStatic) {
+        event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => store(req, res, event))));
+        return;
+    }
+    event.respondWith(fetch(req).then((res) => store(req, res, event)).catch(() => caches.match(req).then((hit) => {
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+            return new Response(
+                '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+                '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+                '<title>Offline · Kyusiyu Student Planner</title></head><body>' +
+                '<main style="font-family:system-ui,sans-serif;padding:2rem;text-align:center">' +
+                '<h1>You are offline</h1><p>Reconnect to the internet, then reload Kyusiyu Student Planner.</p>' +
+                '</main></body></html>',
+                { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+            );
+        }
+        return new Response('Offline', { status: 503 });
+    })));
 });

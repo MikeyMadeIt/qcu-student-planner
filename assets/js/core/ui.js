@@ -296,31 +296,3 @@ function ensureChoiceModal() {
 }
 
 // opts: { title, message, icon, options: [{ label, value, primary }], onChoose(value) }
-function chooseAction(opts) {
-    const { title = 'Choose an option', message = '', icon = 'icon-lucide-circle-help', options = [], onChoose } = opts;
-    ensureChoiceModal();
-    document.getElementById('choiceActionTitle').textContent = title;
-    document.getElementById('choiceActionMessage').textContent = message;
-    window.setLucideIcon(document.getElementById('choiceActionIcon'), icon);
-
-    const buttonsWrap = document.getElementById('choiceActionButtons');
-    buttonsWrap.innerHTML = '';
-    const modalElement = document.getElementById('choiceActionModal');
-    options.forEach((opt) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn ' + (opt.primary ? 'confirm-action-btn' : 'btn-ghost');
-        if (opt.primary)
-            btn.style.background = 'linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)))';
-        btn.textContent = opt.label;
-        btn.addEventListener('click', () => {
-            bootstrap.Modal.getInstance(modalElement).hide();
-            if (onChoose)
-                onChoose(opt.value);
-        });
-        buttonsWrap.appendChild(btn);
-    });
-
-    const modal = new bootstrap.Modal(modalElement);
-    modal.show();
-}

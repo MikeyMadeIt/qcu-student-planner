@@ -229,10 +229,10 @@ The frontend limits attachments to PDF, JPG and PNG files of 8 MB or less. Check
 ### Tests
 
 ```bash
-node --test tests/notes-editor.test.cjs
+npm test
 ```
 
-This runs the notes editor tests with Node's built-in test runner. There is nothing to install.
+This runs the full test suite in `tests/` with Node's built-in test runner. There is nothing to install. CI runs the same suite on pushes to `main`/`develop` and on pull requests.
 
 ## Project structure
 
@@ -242,7 +242,7 @@ qcu-student-planner/
 ├── manifest.json         PWA manifest
 ├── service-worker.js     Service worker (caching rules)
 ├── vercel.json           Redirects, security headers and cache rules for Vercel
-├── package.json          `start` script only, no dependencies
+├── package.json          `start`/`test` scripts only, no dependencies
 ├── pages/
 │   ├── auth/             Login, pending, callback, finish-profile (Google OAuth only)
 │   ├── app/              Student pages (dashboard, schedule, tasks, notes, calendar, grades,
@@ -391,7 +391,7 @@ A pull request should have a clear title, explain what changed and why, referenc
 - Respect Row Level Security. Never bypass authorization checks or expose service-role keys.
 - Make database changes through migration files.
 - Test the affected feature on mobile and desktop and check the browser console for errors.
-- Run `node --test tests/notes-editor.test.cjs` when you change the notes editor. Other features are checked by hand.
+- Run `npm test` before opening a pull request, and test the affected feature by hand on mobile and desktop.
 - Do not commit credentials, tokens or other sensitive information.
 
 ### Issues
@@ -419,7 +419,7 @@ Do not add keys or secrets to any deployed file or to `vercel.json`.
 
 - No migration creates the core planner or AI tables, so a new Supabase project needs a baseline schema first (see [Getting started](#3-use-your-own-supabase-project-optional)).
 - The `ai-study` Edge Function is not in the repository.
-- Test coverage is limited to the notes editor. There is no automated test pipeline.
+- Tests cover critical flows (auth routing, sync regressions, service worker, exports, modals) but not every page; admin modules and the Edge Functions still rely on manual checks.
 - Student pages use classic scripts and the login and admin pages use ES modules. Do not change a page's script style without checking every file that depends on its globals.
 
 ## Additional documentation

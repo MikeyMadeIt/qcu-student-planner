@@ -12,9 +12,10 @@
 
 import { requireAdmin } from './admin-guard.js';
 import { AdminService } from '../services/admin-service.js';
-import { escHtml, mountAdminTopbar, renderErrorWithRetry } from './admin-shared.js';
+import { escHtml, mountAdminTopbar, renderErrorWithRetry, createLoadGuard } from './admin-shared.js';
 
 let rows = [];
+const loadGuard = createLoadGuard();
 let editingId = null;
 
 // Selected month/year for the "All University Events" list — defaults to the
@@ -66,7 +67,9 @@ async function loadRows() {
     empty.hidden = true;
     table.hidden = true;
 
+    const token = loadGuard.next();
     const result = await AdminService.listUniversityEvents();
+    if (!loadGuard.isCurrent(token)) return;
     loading.hidden = true;
 
     if (!result.ok) {
@@ -160,7 +163,7 @@ function modalFieldsHtml(existing) {
       </div>` : `
       <div class="mb-2"><label>Date</label><input type="date" class="form-control" id="uevDate" value="${e.event_date || todayKeyLocal()}"></div>`;
     return `
-    <h5 class="mb-3"><i class="icon-lucide-landmark me-2" aria-hidden="true"></i>${existing ? 'Edit' : 'Add'} University Event</h5>
+    <h5 class="mb-3" id="uevModalTitle"><i class="icon-lucide-landmark me-2" aria-hidden="true"></i>${existing ? 'Edit' : 'Add'} University Event</h5>
     <div class="mb-2"><label for="uevTitle">Event Title</label><input class="form-control" id="uevTitle" maxlength="150" placeholder="e.g. Semestral Break, Enrollment, Foundation Day" value="${escHtml(e.title || '')}"></div>
     <div class="mb-3"><label for="uevDescription">Note (optional)</label><textarea class="form-control" id="uevDescription" rows="2" maxlength="4000" placeholder="Additional details…">${escHtml(e.description || '')}</textarea></div>
     ${dateFieldHtml}

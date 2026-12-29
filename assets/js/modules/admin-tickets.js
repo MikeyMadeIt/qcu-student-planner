@@ -1,10 +1,11 @@
 import { requireAdmin } from './admin-guard.js';
 import { AdminService } from '../services/admin-service.js';
-import { escHtml, formatDateTime, mountAdminTopbar, renderErrorWithRetry } from './admin-shared.js';
+import { escHtml, formatDateTime, mountAdminTopbar, renderErrorWithRetry, createLoadGuard } from './admin-shared.js';
 import { REPORT_CATEGORY_LABELS, TICKET_STATUS_LABELS, ticketStatusBadge, ticketCategoryBadge } from './comms-shared.js';
 
 const PAGE_SIZE = 20;
 let currentPage = 1;
+const loadGuard = createLoadGuard();
 let currentTicketId = null;
 
 async function loadRows() {
@@ -25,7 +26,9 @@ async function loadRows() {
     const category = document.getElementById('admCategory').value;
     const sort = document.getElementById('admSort').value;
 
+    const token = loadGuard.next();
     const result = await AdminService.listTickets({ search, status, category, sort, page: currentPage, pageSize: PAGE_SIZE });
+    if (!loadGuard.isCurrent(token)) return;
 
     loading.hidden = true;
 

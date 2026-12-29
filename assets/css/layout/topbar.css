@@ -26,8 +26,8 @@
 }
 
 .sem-item-active {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+    border-color: rgb(var(--accent));
+    background: color-mix(in srgb, rgb(var(--accent)) 10%, var(--surface-2));
 }
 
 .sem-item-left {
@@ -69,16 +69,16 @@
 }
 
 .sem-dot.active {
-    background: var(--accent);
-    box-shadow: 0 0 6px var(--accent);
+    background: rgb(var(--accent));
+    box-shadow: 0 0 6px rgb(var(--accent));
 }
 
 .sem-active-chip {
     font-size: .68rem;
     padding: 2px 8px;
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
-    color: var(--accent);
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    background: color-mix(in srgb, rgb(var(--accent)) 20%, transparent);
+    color: rgb(var(--accent));
+    border: 1px solid color-mix(in srgb, rgb(var(--accent)) 40%, transparent);
     white-space: nowrap;
 }
 

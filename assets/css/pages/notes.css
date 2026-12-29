@@ -92,7 +92,7 @@
 
 .note-sub-badge {
     background: rgba(var(--badge-color, var(--accent)), .13);
-    color: var(--badge-color, rgb(var(--accent)));
+    color: rgb(var(--badge-color, var(--accent)));
     border: 1px solid rgba(var(--badge-color, var(--accent)), .3);
 }
 
@@ -449,9 +449,6 @@ ol ol,
 @media (max-width: 399.98px) {
     .note-card {
         padding: 10px 11px;
-    }
-    .note-card-title {
-        font-size: .82rem;
     }
     .note-md-btn {
         width: 26px;
@@ -1461,10 +1458,6 @@ ol ol,
 }
 
 @media (max-width: 575.98px) {
-    .nt-controls-row2 {
-        flex-direction: column;
-        align-items: stretch;
-    }
     .nt-controls-right {
         justify-content: flex-end;
     }
@@ -1965,6 +1958,7 @@ ol ol,
 
 .nt-dd-menu {
     min-width: 220px;
+    max-width: calc(100vw - 2rem);
     max-height: 290px;
     overflow-y: auto;
     overscroll-behavior: contain;

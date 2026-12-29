@@ -532,7 +532,6 @@
     .student-app .main-content:has(.attendance-columns) .glass:has(#attendanceHeatmap) { order: 7; }
     .student-app .main-content:has(.attendance-columns) #absenceLimitsMobileSlot { order: 8; }
     .student-app .main-content:has(.attendance-columns) .glass:has(#subjectBreakdown) { order: 9; }
-    .student-app .main-content:has(.attendance-columns) .glass:has(#attendanceLog) { order: 10; }
 
     .student-app .main-content:has(.schedule-columns) {
         display: grid;

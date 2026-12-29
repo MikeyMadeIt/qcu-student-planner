@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
         return await handle(req);
     } catch (err) {
         console.error('admin-delete-account: unhandled error', err);
-        return jsonResponse(req, 500, { error: `Unexpected server error: ${err?.message || String(err)}` });
+        return jsonResponse(req, 500, { error: 'Unexpected server error. Please try again.' });
     }
 });
 
@@ -38,21 +38,16 @@ async function handle(req) {
     }
 
     const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-    const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const SERVICE_ROLE_KEY = Deno.env.get('SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
 
     if (!SUPABASE_URL || !SERVICE_ROLE_KEY || !ANON_KEY) {
-        const missing = [
-            !SUPABASE_URL && 'SUPABASE_URL',
-            !SERVICE_ROLE_KEY && 'SUPABASE_SERVICE_ROLE_KEY',
-            !ANON_KEY && 'SUPABASE_ANON_KEY',
-        ].filter(Boolean).join(', ');
-        return jsonResponse(req, 500, {
-            error: `Server misconfiguration: missing required Edge Function secret(s): ${missing}. ` +
-                `SUPABASE_URL/SUPABASE_ANON_KEY are normally auto-provisioned; SUPABASE_SERVICE_ROLE_KEY must be set ` +
-                `manually under Edge Functions -> Secrets, using a secret key (Project Settings -> API Keys) with ` +
-                `"Bypass Row Level Security" and Auth admin permissions enabled.`,
+        console.error('admin-delete-account: missing required Edge Function secrets', {
+            hasUrl: Boolean(SUPABASE_URL),
+            hasServiceRoleKey: Boolean(SERVICE_ROLE_KEY),
+            hasAnonKey: Boolean(ANON_KEY),
         });
+        return jsonResponse(req, 500, { error: 'The account deletion service is not configured.' });
     }
 
     const authHeader = req.headers.get('Authorization') || '';
@@ -139,18 +134,38 @@ async function handle(req) {
     }
 
     if (!targetProfile) {
-        return jsonResponse(req, 404, { error: 'The target account was not found.' });
+        // A previous attempt may have removed the database records but
+        // failed on the Auth login. Retrying must still be able to finish
+        // that orphaned Auth user instead of returning 404 forever.
+        const { data: orphan, error: orphanErr } = await adminClient.auth.admin.getUserById(targetUserId);
+        if (orphanErr || !orphan?.user) {
+            return jsonResponse(req, 404, { error: 'The target account was not found.' });
+        }
+        const { error: orphanDeleteError } = await adminClient.auth.admin.deleteUser(targetUserId);
+        if (orphanDeleteError && !/not.*found/i.test(orphanDeleteError.message || '')) {
+            console.error('admin-delete-account: orphan Auth delete failed', orphanDeleteError.message);
+            return jsonResponse(req, 500, { error: 'Deleting the orphaned Auth login failed. Retrying this action is safe.' });
+        }
+        await adminClient.from('admin_audit_log').insert({
+            actor_id: callerId,
+            action: 'account_permanently_deleted_auth_completed',
+            target_user_id: null,
+            previous_status: 'rejected',
+            new_status: 'deleted',
+            reason: 'Orphaned Auth login removed on retry',
+            target_email: orphan.user.email ?? null,
+            target_full_name: null,
+        });
+        return jsonResponse(req, 200, { ok: true });
     }
 
-    let dbCleanupNeeded = true;
-
-    if (dbCleanupNeeded && targetProfile.account_status !== 'rejected') {
+    if (targetProfile.account_status !== 'rejected') {
         return jsonResponse(req, 409, {
             error: `Only rejected accounts can be permanently deleted. This account's current status is "${targetProfile.account_status}".`,
         });
     }
 
-    if (dbCleanupNeeded) {
+    {
         const { error: rpcError } = await callerClient.rpc('admin_delete_rejected_account', {
             target_user_id: targetUserId,
             reason,
@@ -158,16 +173,18 @@ async function handle(req) {
 
         if (rpcError) {
             if (rpcError.code === 'P0002') {
-                dbCleanupNeeded = false;
+                // Records already gone; fall through to the Auth delete.
             } else if (rpcError.code === '42501') {
-                return jsonResponse(req, 403, { error: rpcError.message });
+                console.error('admin-delete-account: rpc forbidden', rpcError.message);
+                return jsonResponse(req, 403, { error: 'This action is restricted to approved administrators.' });
             } else if (rpcError.code === '42883' || /function .* does not exist/i.test(rpcError.message || '')) {
                 return jsonResponse(req, 500, {
                     error: 'Server is missing required setup: the admin_delete_rejected_account() database function ' +
                         'was not found. Apply supabase/migrations/0006_account_permanent_deletion.sql before using this feature.',
                 });
             } else {
-                return jsonResponse(req, 500, { error: `Database cleanup failed: ${rpcError.message}` });
+                console.error('admin-delete-account: database cleanup failed', rpcError.message);
+                return jsonResponse(req, 500, { error: 'Database cleanup failed. No account was deleted.' });
             }
         }
     }
@@ -189,9 +206,8 @@ async function handle(req) {
             });
 
             return jsonResponse(req, 500, {
-                error: `The account's database records were removed, but deleting the Auth login failed: ` +
-                    `${authDeleteError.message}. The account can no longer sign in to the app, but a developer must ` +
-                    `clear the orphaned Auth user manually. Retrying this action is safe.`,
+                error: 'The account\'s database records were removed, but deleting the Auth login failed. ' +
+                    'Retrying this action is safe and will finish removing the orphaned login.',
             });
         }
     }

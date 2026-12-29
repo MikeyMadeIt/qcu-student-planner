@@ -1,5 +1,5 @@
 import { StudentService } from '../services/student-service.js';
-import { MESSAGE_CATEGORY_LABELS, MESSAGE_CATEGORY_ICONS, messageCategoryBadge } from './comms-shared.js';
+import { MESSAGE_CATEGORY_LABELS, MESSAGE_CATEGORY_ICONS, messageCategoryBadge, escHtml, formatDateTime, formatTime } from './comms-shared.js';
 
 const PAGE_SIZE = 10;
 
@@ -7,27 +7,8 @@ let allRows = [];
 let activeFilter = 'all';
 let currentPage = 1;
 
-function escHtml(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
 
-function formatDateTime(value) {
-    if (!value) return '—';
-    try {
-        return new Date(value).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-        return '—';
-    }
-}
 
-function formatTime(value) {
-    if (!value) return '—';
-    try {
-        return new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    } catch (e) {
-        return '—';
-    }
-}
 
 // First letter of the first and last word of a name, for the sender avatar.
 function initialsOf(name) {

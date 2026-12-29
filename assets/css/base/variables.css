@@ -78,6 +78,13 @@
     --menu-btn-size: 2.375rem;
     --logo-box-size: 2.375rem;
 
+    /* Aliases for names older page styles still reference. */
+    --surface-alt: var(--surface-2);
+    --surface-3: var(--surface-2);
+    --font-sans: var(--font-body);
+    --text-muted: var(--text-soft);
+    --layer-toast: 1200;
+
     --layer-popover: 60;
     --layer-header: 65;
     --layer-modal-backdrop: 1050;
@@ -95,5 +102,19 @@
         --form-gap: var(--space-3);
         --card-pad: 1.25rem;
         --card-pad-md: 1rem;
+    }
+}
+
+/* Touch devices: 44px targets and 16px inputs (prevents iOS focus zoom)
+   without changing the denser desktop layout. */
+@media (pointer: coarse) {
+    :root {
+        --btn-height: 2.75rem;
+        --btn-height-sm: 2.5rem;
+        --icon-btn-size: 2.75rem;
+        --icon-btn-size-sm: 2.5rem;
+        --input-height: 2.75rem;
+        --input-font-size: 1rem;
+        --menu-btn-size: 2.75rem;
     }
 }

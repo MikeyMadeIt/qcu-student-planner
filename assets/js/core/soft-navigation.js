@@ -337,7 +337,7 @@ async function swapTo(url, { history = true } = {}) {
             node.removeAttribute('data-soft-nav-overlay');
         else node.remove();
     });
-    document.querySelectorAll('.modal-backdrop, .date-picker-panel').forEach(node => node.remove());
+    document.querySelectorAll('.modal-backdrop, .date-picker-panel, .sch-time-menu').forEach(node => node.remove());
     document.body.classList.remove('modal-open');
     const nextShell = pageDocument.querySelector('.app-shell');
     if (nextShell) {
@@ -407,6 +407,12 @@ export function initSoftNavigation() {
             }));
         }).observe(document.body, { childList: true, subtree: true });
     }
+    // Scope everything the entry page registers from now on, so its
+    // listeners/intervals are torn down on the first soft navigation just
+    // like later pages. Shell listeners above were registered before this
+    // scope exists and therefore stay persistent.
+    pageScope = { controller: new AbortController(), intervals: [] };
+    window.__spPersistentEvents = true;
     window.addEventListener('popstate', () => {
         const url = new URL(location.href);
         if (!isAppRoute(url)) {
@@ -420,4 +426,5 @@ export function initSoftNavigation() {
             location.reload();
         });
     });
+    window.__spPersistentEvents = false;
 }

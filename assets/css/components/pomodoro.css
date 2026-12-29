@@ -1,5 +1,5 @@
 .pomodoro-trigger { min-width: var(--icon-btn-size-sm); }
-.pomodoro-trigger-time { position: absolute; top: 100%; margin-top: 2px; font: 600 .58rem/1 var(--font-mono, monospace); color: var(--accent); white-space: nowrap; }
+.pomodoro-trigger-time { position: absolute; top: 100%; margin-top: 2px; font: 600 .58rem/1 var(--font-mono, monospace); color: rgb(var(--accent)); white-space: nowrap; }
 .pomodoro-desktop-trigger { display: none; flex: 0 0 auto; margin: 0; }
 .desktop-floating-tools { position: fixed; z-index: calc(var(--layer-header) + 2); top: 1rem; right: 1.25rem; display: none; align-items: center; gap: .5rem; }
 .desktop-floating-tools > .shell-icon-btn, .desktop-floating-theme-trigger { width: 2.5rem; height: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-soft); font-size: 1.05rem; box-shadow: var(--shadow-sm, none); }

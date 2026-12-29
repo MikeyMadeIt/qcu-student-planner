@@ -1501,7 +1501,8 @@ function exportAttendanceCSV() {
         return;
     }
     const esc = v => {
-        const s = String(v == null ? '' : v);
+        let s = String(v == null ? '' : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // spreadsheet formula injection guard
         return /[,"\r\n]/.test(s)
             ? '"' + s.replace(/"/g, '""') + '"'
             : s;

@@ -1,5 +1,5 @@
 {
-    "_comment": "Static reference data for the registration form. Program names are reused from the University directory data (assets/js/modules/university.js) and still need to be confirmed against the registrar's list before launch.",
+    "_comment": "Static reference data for the registration form. Program names still need to be confirmed against the registrar's list before launch.",
     "campuses": [
         "San Bartolome",
         "Batasan",

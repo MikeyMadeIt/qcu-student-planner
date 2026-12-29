@@ -9,7 +9,10 @@ const finishProfile = fs.readFileSync('pages/auth/finish-profile.html', 'utf8');
 const authCss = fs.readFileSync('assets/css/pages/auth.css', 'utf8');
 
 test('mobile login retains QCU sign-in and legal links without the independent-project disclaimer', () => {
-  assert.match(login, /images\/logo\/kyusiyu-logo-dark\.svg/);
+  for (const variant of ['light', 'dark']) {
+    assert.match(login, new RegExp(`images/logo/qcu-student-planner-wordmark-${variant}\\.png`));
+    assert.ok(fs.existsSync(`assets/images/logo/qcu-student-planner-wordmark-${variant}.png`), `${variant} wordmark exists`);
+  }
   assert.match(login, /data-theme-toggle/);
   assert.match(login, /data-google-signin/);
   assert.match(login, /Sign in to continue/);
@@ -48,7 +51,7 @@ function createCallbackContext(profile) {
   const progress = [];
   const elements = Object.fromEntries([
     '[data-callback-title]', '[data-callback-subtitle]', '[data-callback-message]',
-    '[data-callback-actions]', '[data-callback-spinner]',
+    '[data-callback-actions]', '[data-callback-spinner]', '[data-callback-error-icon]',
   ].map(selector => [selector, {
     hidden: selector === '[data-callback-message]' || selector === '[data-callback-actions]' ? true : false,
     set textContent(value) { this._textContent = value; progress.push([selector, value]); },
@@ -59,7 +62,8 @@ function createCallbackContext(profile) {
   const context = {
     URLSearchParams,
     location,
-    document: { body: { dataset: { authCallback: 'true' } } },
+    bodyClasses: [],
+    document: { body: { dataset: { authCallback: 'true' }, classList: { add: name => context.bodyClasses.push(name) } } },
     AuthService: {
       waitForOAuthSession: async () => ({ user: { id: 'user-1' } }),
       getCurrentProfile: async () => ({ ok: true, data: profile }),
@@ -79,7 +83,7 @@ function createCallbackContext(profile) {
 }
 
 test('callback shows distinct verification stages and preserves approval routing', async () => {
-  assert.doesNotMatch(callback, /class="auth-card"/);
+  assert.match(callback, /class="auth-card auth-callback-card"/);
   assert.match(callback, /auth-main auth-callback-main/);
   assert.match(authCss, /\.auth-callback-main\s*\{[^}]*justify-content:\s*center;/s);
   assert.match(authCss, /\.auth-page \.grid-bg::before\s*\{\s*opacity:\s*0\.4;/);
@@ -97,4 +101,6 @@ test('callback shows distinct verification stages and preserves approval routing
   const rejected = createCallbackContext({ role: 'student', account_status: 'rejected', rejection_reason: 'Not eligible', course: 'BSIT', year_level: '1', school: 'Main' });
   await rejected.handleCallback();
   assert.equal(rejected.signedOut, true);
+  assert.deepEqual(rejected.bodyClasses, ['auth-callback-error']);
+  assert.equal(rejected.progress.some(([s, v]) => s === '[data-callback-title]' && v === 'Sign-in unavailable'), true);
 });

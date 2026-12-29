@@ -558,7 +558,7 @@
     grid-template-columns: repeat(2, 1fr);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     .cur-pill-row-years {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -915,7 +915,7 @@
 }
 .cur-select-course:focus-visible { outline: 2px solid rgba(var(--accent), .45); outline-offset: 2px; }
 .cur-select-course[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-@media (max-width: 575.98px) { .cur-selection-actions { width: 100%; } .cur-selection-actions .btn { flex: 1 1 auto; } }
+@media (max-width: 575.98px) { .cur-selection-actions .btn { flex: 1 1 auto; } }
 
 .cur-list-table th:first-child, .cur-list-table td:first-child { width: 42px; text-align: center; }
 @media (max-width: 767.98px) {
@@ -1402,9 +1402,6 @@
     gap: 14px;
     align-items: end;
 }
-.cur-subject-panel .cur-area-nav .cur-nav-group {
-    margin: 0;
-}
 .cur-subject-panel .cur-search-wrap {
     margin: 0;
 }
@@ -1470,9 +1467,6 @@
 }
 .cur-subject-panel .cur-area-nav .cur-nav-group:last-child {
     margin-bottom: 0;
-}
-.cur-subject-panel .cur-pill-row-years {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .cur-subject-panel .cur-pill-row-sems {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1566,9 +1560,6 @@
     border-top: 1px solid var(--border);
 }
 @media (max-width: 700px) {
-    .cur-subject-panel .cur-pill-row-years {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
     .cur-subject-panel .cur-pill-row-sems {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -2181,7 +2172,7 @@
         font-size: .58rem;
     }
 }
-@media (max-width: 360px) {
+@media (max-width: 359.98px) {
     .cur-subject-panel .cur-selection-actions .btn,
     .cur-subject-panel .cur-selection-actions .btn:last-child {
         font-size: .62rem;
@@ -2518,15 +2509,6 @@
         align-items: center;
         gap: 12px;
     }
-    .cur-program-switcher .cur-program-group .form-select {
-        width: 100%;
-        min-width: 0;
-        font-size: var(--input-font-size);
-        white-space: nowrap;
-    }
-    .cur-program-switcher .cur-program-group .form-select option {
-        white-space: nowrap;
-    }
 
     .cur-tracker-panel {
         padding: 22px !important;
@@ -2665,10 +2647,6 @@
         gap: 6px;
         width: 100%;
     }
-    .cur-program-switcher .cur-program-group .cur-nav-label {
-        justify-self: start;
-        white-space: nowrap;
-    }
     .cur-program-switcher .cur-program-group .form-select {
         width: 100%;
         min-width: 100%;
@@ -2687,16 +2665,6 @@
         column-gap: 24px;
         row-gap: 12px;
     }
-    .cur-tracker-panel .cur-tracker-context-main {
-        grid-column: 1;
-        grid-row: 1;
-    }
-    .cur-tracker-panel .cur-tracker-current-progress {
-        grid-column: 2;
-        grid-row: 1;
-        justify-items: end;
-        text-align: right;
-    }
     .cur-tracker-panel .cur-tracker-current-bar {
         grid-column: 1 / -1;
         grid-row: 2;
@@ -2709,9 +2677,6 @@
         justify-content: space-between;
         width: 100%;
         text-align: left;
-    }
-    .cur-tracker-panel .cur-tracker-current-card .cur-tracker-context-stats span:last-child {
-        text-align: right;
     }
     .cur-tracker-panel .cur-tracker-warning {
         grid-column: 1 / -1;
@@ -2832,14 +2797,6 @@
         row-gap: 9px;
         width: 100%;
     }
-    .cur-subject-panel .cur-nav-grid > .cur-nav-year-label {
-        grid-column: 1 !important;
-        grid-row: 1 !important;
-    }
-    .cur-subject-panel .cur-nav-grid > .cur-nav-sem-label {
-        grid-column: 2 !important;
-        grid-row: 1 !important;
-    }
     .cur-subject-panel .cur-nav-grid > .cur-pill-row-years {
         grid-column: 1 !important;
         grid-row: 2 !important;
@@ -2920,14 +2877,6 @@
         grid-template-rows: auto auto !important;
         width: 100% !important;
         gap: 8px 24px !important;
-    }
-    .cur-subject-panel .cur-nav-grid > .cur-nav-year-label {
-        grid-column: 1 !important;
-        grid-row: 1 !important;
-    }
-    .cur-subject-panel .cur-nav-grid > .cur-nav-sem-label {
-        grid-column: 2 !important;
-        grid-row: 1 !important;
     }
     .cur-subject-panel .cur-nav-grid > .cur-pill-row-years {
         display: grid !important;
@@ -3205,7 +3154,7 @@
         flex: 0 0 40% !important;
         width: 40% !important;
         min-width: 220px !important;
-        max-width: 360px;
+        max-width: 359.98px;
         height: 46px !important;
         min-height: 46px !important;
         align-self: center !important;

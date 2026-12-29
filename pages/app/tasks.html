@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>Tasks · Kyusiyu Student Planner</title>
 <script src="../../assets/js/core/app-guard.js"></script>
 <script src="../../assets/js/core/theme.js"></script>
@@ -19,7 +20,7 @@
 </head>
 <body>
 <div class="app-shell">
-  <nav class="sidebar" id="sidebar"></nav>
+  <aside class="sidebar" id="sidebar"></aside>
   <main class="main-content">
 
     <!-- PAGE HEADER -->
@@ -34,28 +35,28 @@
     <div class="tk-main-body">
       <!-- STATS ROW -->
       <div class="tk-stats-row fade-in" id="tkStatsRow">
-        <div class="tk-stat-card glass" onclick="ShortcutFilter('all')">
+        <div class="tk-stat-card glass" role="button" tabindex="0" aria-label="Show all tasks" onclick="ShortcutFilter('all')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ShortcutFilter('all');}">
           <div class="tk-stat-icon tk-stat-icon-total"><i class="icon-lucide-list-checks" aria-hidden="true"></i></div>
           <div class="tk-stat-text">
             <div class="tk-stat-num" id="statTotal">0</div>
             <div class="tk-stat-lbl">Total</div>
           </div>
         </div>
-        <div class="tk-stat-card glass" onclick="ShortcutFilter('active')">
+        <div class="tk-stat-card glass" role="button" tabindex="0" aria-label="Show active tasks" onclick="ShortcutFilter('active')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ShortcutFilter('active');}">
           <div class="tk-stat-icon tk-stat-icon-active"><i class="icon-lucide-hourglass" aria-hidden="true"></i></div>
           <div class="tk-stat-text">
             <div class="tk-stat-num tk-stat-active" id="statActive">0</div>
             <div class="tk-stat-lbl">Active</div>
           </div>
         </div>
-        <div class="tk-stat-card glass" onclick="ShortcutFilter('completed')">
+        <div class="tk-stat-card glass" role="button" tabindex="0" aria-label="Show completed tasks" onclick="ShortcutFilter('completed')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ShortcutFilter('completed');}">
           <div class="tk-stat-icon tk-stat-icon-done"><i class="icon-lucide-circle-check" aria-hidden="true"></i></div>
           <div class="tk-stat-text">
             <div class="tk-stat-num tk-stat-done" id="statDone">0</div>
             <div class="tk-stat-lbl">Done</div>
           </div>
         </div>
-        <div class="tk-stat-card glass" onclick="ShortcutFilter('overdue')">
+        <div class="tk-stat-card glass" role="button" tabindex="0" aria-label="Show overdue tasks" onclick="ShortcutFilter('overdue')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ShortcutFilter('overdue');}">
           <div class="tk-stat-icon tk-stat-icon-overdue"><i class="icon-lucide-triangle-alert" aria-hidden="true"></i></div>
           <div class="tk-stat-text">
             <div class="tk-stat-num tk-stat-overdue" id="statOverdue">0</div>

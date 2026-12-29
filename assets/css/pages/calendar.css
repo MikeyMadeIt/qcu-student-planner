@@ -193,7 +193,7 @@
     min-height: 70px;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .uc-cell {
         min-height: 50px;
     }
@@ -240,7 +240,7 @@
     min-width: 0;
 }
 
-@media (max-width: 991px) {
+@media (max-width: 991.98px) {
     .cal-layout {
         grid-template-columns: 1fr;
     }
@@ -317,7 +317,7 @@
     justify-content: center;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .cal-title-text {
         font-size: .85rem;
     }
@@ -361,7 +361,7 @@
     color: var(--text-soft);
 }
 
-@media (max-width: 400px) {
+@media (max-width: 399.98px) {
     .cal-view-btn {
         padding: 5px 10px;
         font-size: .68rem;
@@ -550,7 +550,7 @@
     display: none !important;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .uc-cell {
         min-height: 42px;
         padding: 4px;
@@ -1128,7 +1128,7 @@
 .modal-body .sch-time-hint[hidden] { display: none; }
 
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .tt-scroll-area {
         max-height: 400px;
     }

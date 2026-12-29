@@ -499,7 +499,7 @@
     font-size: .82rem;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     .rp-detail {
         grid-template-columns: minmax(0, 1fr);
         gap: .15rem;

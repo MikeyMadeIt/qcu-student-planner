@@ -935,7 +935,7 @@ function renderTimetable() {
             const hasConflict = conflictIds.has(s.id);
             const locationShort = s.room ? `R${s.room}` : '';
             html += `<div class="tt-block ${isNowClass ? 'tt-block-now' : ''} ${cancelled ? 'tt-block-cancelled' : ''} ${hasConflict && !cancelled ? 'tt-block-conflict' : ''}"
-        title="${esc(s.code)}: ${esc(s.desc)}${locationShort ? ' · ' + locationShort : ''}"
+        title="${esc(s.code)}: ${esc(s.desc)}${locationShort ? ' · ' + esc(locationShort) : ''}"
         style="top:${top}px;height:${height}px;left:calc(${col * wpct}% + 2px);width:calc(${wpct}% - 4px);background:${cancelled ? 'var(--surface-alt)' : s.color};opacity:${cancelled ? 0.5 : isNowClass ? 1 : .88}"
         onclick="showTimetablePopup('${s.id}','${dateStr}')"
         role="button" tabindex="0" aria-label="${esc(s.code)} ${fmtTime(s.start)}${cancelled ? ' Cancelled' : ''}">
@@ -1089,7 +1089,7 @@ function renderListView() {
     if (!list.length) {
         wrap.innerHTML = `<div class="col-12"><div class="glass empty-state sch-empty-day sch-empty-subject">
       <div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-book-x"></i></div>
-      <strong class="empty-state-title">${sem ? `No subjects for ${sem.schoolYear} · ${sem.name}` : 'No subjects yet'}</strong>
+      <strong class="empty-state-title">${sem ? `No subjects for ${esc(sem.schoolYear)} · ${esc(sem.name)}` : 'No subjects yet'}</strong>
       <span class="empty-state-sub sch-subject-empty-copy">Add a subject manually, or use your program curriculum to bring your subjects into this semester.</span>
       ${!showArchived ? `<div class="sch-subject-empty-actions"><button class="btn btn-accent btn-sm" onclick="openSubjectModal()"><i class="icon-lucide-plus me-1" aria-hidden="true"></i>Add Manually</button><a class="btn btn-ghost btn-sm" href="curriculum.html"><i class="icon-lucide-book-open me-1" aria-hidden="true"></i>Use Curriculum</a></div>` : ''}
     </div></div>`;
@@ -1175,47 +1175,6 @@ function toggleArchivedView() {
 
 // Subject detail modal (timetable card popup replacement kept separate)
 
-function showSubjectDetail(id) {
-    const s = DB.getSubject(id);
-    if (!s)
-        return;
-    const location = buildLocation(s);
-    const gradeAvg = getSubjectGradeAvg(s.id);
-    const attRate = getSubjectAttendanceRate(s.id);
-    const body = document.getElementById('detailModalBody');
-    body.innerHTML = `
-    <div class="modal-header" style="border:none;padding-bottom:8px">
-      <div class="d-flex align-items-center gap-2">
-        <span style="width:10px;height:10px;border-radius:50%;background:${s.color};display:inline-block;flex-shrink:0" aria-hidden="true"></span>
-        <h5 class="modal-title mb-0">${esc(s.code)}</h5>
-      </div>
-      <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-    </div>
-    <p class="text-soft mb-3" style="font-size:.88rem">${esc(s.desc)}</p>
-    <div class="d-flex flex-column gap-2 mb-3" style="font-size:.83rem">
-      <div class="d-flex gap-2"><i class="icon-lucide-clock text-faint" aria-hidden="true"></i><span>${s.days.join(', ')} · ${fmtTime(s.start)}–${fmtTime(s.end)}</span></div>
-      ${location ? `<div class="d-flex gap-2"><i class="icon-lucide-map-pin text-faint" aria-hidden="true"></i><span>${esc(location)}</span></div>` : ''}
-      ${s.professor ? `<div class="d-flex gap-2"><i class="icon-lucide-user-round text-faint" aria-hidden="true"></i><span>${esc(s.professor)}${s.email ? ' · ' + esc(s.email) : ''}</span></div>` : ''}
-      <div class="d-flex gap-2"><i class="icon-lucide-graduation-cap text-faint" aria-hidden="true"></i><span>${s.units} units · ${s.type}</span></div>
-      ${s.notes ? `<div class="d-flex gap-2"><i class="icon-lucide-sticky-note text-faint" aria-hidden="true"></i><span>${esc(s.notes)}</span></div>` : ''}
-    </div>
-    <div class="sch-subject-stats mb-3">
-      <div class="sch-subject-stat">
-        <span class="sch-subject-stat-lbl">Grade</span>
-        <span class="sch-subject-stat-val ${gradeAvg !== null ? (isPassingPct(gradeAvg) ? 'stat-good' : 'stat-bad') : ''}">${gradeAvg !== null ? gradeAvg.toFixed(1) + '%' : 'Not available'}</span>
-      </div>
-      <div class="sch-subject-stat-div" aria-hidden="true"></div>
-      <div class="sch-subject-stat">
-        <span class="sch-subject-stat-lbl">Attendance</span>
-        <span class="sch-subject-stat-val ${attRate !== null && attRate >= 75 ? 'stat-good' : attRate !== null && attRate < 75 ? 'stat-bad' : ''}">${attRate !== null ? attRate + '%' : 'No records'}</span>
-      </div>
-    </div>
-    <div class="d-flex gap-2">
-      <button class="btn btn-accent flex-grow-1 btn-sm" onclick="bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();openSubjectModal('${s.id}')"><i class="icon-lucide-pencil me-1" aria-hidden="true"></i>Edit</button>
-      <button class="btn btn-ghost btn-sm" onclick="bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();openCancelModal('${s.id}','${isoDate(new Date())}')" aria-label="Cancel today's occurrence"><i class="icon-lucide-calendar-x-2 me-1" aria-hidden="true"></i>Cancel Today</button>
-    </div>`;
-    new bootstrap.Modal(document.getElementById('detailModal')).show();
-}
 
 function deleteSubject(id) {
     const s = DB.getSubject(id);

@@ -187,55 +187,12 @@ test('editing preserves online, section, room, building, and unrelated subject p
     assert.deepEqual(updated.customProperty, { keep: true });
 });
 
-test('calendar subject editing no longer renders or reads Section and merges edits into existing records', () => {
+test('calendar class clicks open the shared subject modal (no dead calendar modal)', () => {
     const calendar = fs.readFileSync('assets/js/modules/calendar.js', 'utf8');
-    const modalStart = calendar.indexOf('function openScheduleModal(');
-    const saveStart = calendar.indexOf('function saveScheduleEntry() {');
-    const deleteStart = calendar.indexOf('function deleteScheduleEntry(');
-    const modalSource = calendar.slice(modalStart, saveStart);
-    const saveSource = calendar.slice(saveStart, deleteStart);
-    const editBranch = saveSource.match(/if \(id\) \{([\s\S]*?)\n    \}\n    else/)[1];
-
-    assert.doesNotMatch(modalSource, /Section|csSection/);
-    assert.doesNotMatch(saveSource, /csSection/);
-    assert.doesNotMatch(editBranch, /section:/);
-    assert.match(editBranch, /subjects\[idx\]\s*=\s*\{\s*\.\.\.subjects\[idx\],\s*\.\.\.data\s*\}/);
-    assert.match(saveSource, /section:\s*''\s*,\s*online:\s*false/);
-
-    const original = {
-        id: 'calendar-subject', code: 'MATH101', section: 'BSIT-1A', online: true,
-        room: '201', building: 'Main', archived: true, customProperty: 'preserve',
-    };
-    const saved = { subjects: [{ ...original }] };
-    const fields = {
-        csId: original.id, csCode: 'MATH102', csDesc: 'Math', csType: 'Lecture', csUnits: '3',
-        csStart: '09:00', csEnd: '10:00', csRoom: '201', csBuilding: 'Main', csProf: 'Professor',
-        csEmail: '', csColor: '#123456', csNotes: '', csSemester: 'First Semester', csYear: '2026-2027',
-    };
-    const calendarContext = vm.createContext({
-        csSaving: false,
-        calSelectedDate: null,
-        document: {
-            getElementById: id => ({ value: fields[id] }),
-            querySelectorAll: () => [{ value: 'Mon' }],
-        },
-        DB: {
-            getActiveSemesterId: () => 'semester-1',
-            getSubjects: () => saved.subjects,
-            saveSubjects: subjects => { saved.subjects = subjects; },
-            uid: () => 'new-calendar-subject',
-        },
-        TimeField: { validate: () => true },
-        bootstrap: { Modal: { getInstance: () => ({ hide() {} }) } },
-        Toast: { show() {} },
-        renderCalendar() {},
-    });
-    vm.runInContext(`${saveSource}; saveScheduleEntry()`, calendarContext);
-    assert.equal(saved.subjects[0].code, 'MATH102');
-    assert.equal(saved.subjects[0].online, true);
-    assert.equal(saved.subjects[0].section, 'BSIT-1A');
-    assert.equal(saved.subjects[0].room, '201');
-    assert.equal(saved.subjects[0].building, 'Main');
-    assert.equal(saved.subjects[0].archived, true);
-    assert.equal(saved.subjects[0].customProperty, 'preserve');
+    const page = fs.readFileSync('pages/app/calendar.html', 'utf8');
+    // Regression: class clicks used to call openScheduleModal(), which wrote
+    // into #calSubjectModalBody — an element that exists nowhere — and threw.
+    assert.match(calendar, /if \(type === 'class'\)\s*openSubjectModal\(id\);/);
+    assert.doesNotMatch(calendar, /openScheduleModal|calSubjectModal|saveScheduleEntry|deleteScheduleEntry/);
+    assert.match(page, /shared\/subject-modal\.js/);
 });

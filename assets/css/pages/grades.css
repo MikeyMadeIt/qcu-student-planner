@@ -1105,7 +1105,7 @@
     margin-top: 1px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     .gwa-compact-main {
         padding-right: 14px;
     }
@@ -1182,7 +1182,7 @@
     flex-shrink: 0;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .gwa-target-grid {
         grid-template-columns: 1fr;
     }

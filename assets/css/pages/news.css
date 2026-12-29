@@ -94,7 +94,7 @@
   .news-pagination button { gap:5px; padding-inline:9px; }
   .news-pagination > span { font-size:.74rem; }
 }
-@media(max-width:360px) {
+@media(max-width: 359.98px) {
   .news-page { padding-left:10px; padding-right:10px; }
   .news-card-body, .news-card.has-image .news-card-body { padding:11px 12px; }
   .news-meta > span { max-width:65%; }

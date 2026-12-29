@@ -2,7 +2,6 @@ import { getSupabase } from '../core/supabase-client.js';
 
 const DESKTOP_PAGE_SIZE = 6;
 const COMPACT_PAGE_SIZE = 5;
-const supabase = getSupabase();
 let category = 'all';
 let search = '';
 let currentPage = 1;
@@ -11,13 +10,15 @@ let reloadQueued = false;
 let lastSyncCount = null;
 let syncError = '';
 let searchTimer;
+let supabaseClient = null;
+function supabase() { if (!supabaseClient) supabaseClient = getSupabase(); return supabaseClient; }
 let pageSize = getPageSize();
 const grid = document.getElementById('newsGrid');
 const pagination = document.getElementById('newsPagination');
 const pageLabel = document.getElementById('newsPageLabel');
 const newsCount = document.getElementById('newsCount');
 
-function escapeHtml(value) { const el = document.createElement('span'); el.textContent = value || ''; return el.innerHTML; }
+function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function getPageSize() { return window.matchMedia('(min-width: 992px)').matches ? DESKTOP_PAGE_SIZE : COMPACT_PAGE_SIZE; }
 function validUrl(value) { try { const u = new URL(value); return u.protocol === 'https:' && u.hostname === 'qcu.edu.ph' ? u.href : null; } catch { return null; } }
 function date(value) { const d = new Date(value); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' }) : ''; }
@@ -43,7 +44,12 @@ async function load(reset = false) {
   busy = true;
   if (reset) { renderSkeleton(); pagination.hidden = true; }
   const offset = (currentPage - 1) * pageSize;
-  let query = supabase.from('qcu_news_articles').select('external_id,article_url,title,excerpt,featured_image_url,published_at,modified_at,category,source_name', { count:'exact' }).order('published_at', { ascending:false }).range(offset, offset + pageSize - 1);
+  let client;
+  try { client = supabase(); } catch (error) {
+    grid.innerHTML = renderState('icon-lucide-wifi-off', 'Could not load publications', 'The connection library failed to load. Reload this page to try again.', 'news-state-error');
+    pagination.hidden = true; newsCount.textContent = ''; grid.setAttribute('aria-busy','false'); busy = false; return;
+  }
+  let query = client.from('qcu_news_articles').select('external_id,article_url,title,excerpt,featured_image_url,published_at,modified_at,category,source_name', { count:'exact' }).order('published_at', { ascending:false }).range(offset, offset + pageSize - 1);
   if (category !== 'all') query = query.eq('category', category);
   if (search) query = query.ilike('title', `%${search.replace(/[%,()]/g, ' ')}%`);
   const { data, error, count } = await query;
@@ -98,7 +104,7 @@ window.addEventListener('resize', () => {
 (async () => {
   renderSkeleton('Checking the QCU website for new publications…', true);
   try {
-    const { data, error } = await supabase.functions.invoke('sync-qcu-news', { body: { pages: 1, force: true } });
+    const { data, error } = await supabase().functions.invoke('sync-qcu-news', { body: { pages: 1, force: true } });
     if (!error && Number.isFinite(data?.count)) lastSyncCount = data.count;
     else if (error) syncError = error.message || 'The QCU sync could not be reached.';
   } catch (error) { syncError = error?.message || 'The QCU sync could not be reached.'; }

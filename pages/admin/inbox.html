@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Inbox · Kyusiyu Student Planner</title>
+<title>Admin Inbox · Kyusiyu Student Planner</title>
 <script src="../../assets/js/core/theme.js"></script>
 <meta name="theme-color" content="#0F172A">
 <link rel="manifest" href="../../manifest.json">
@@ -19,7 +19,7 @@
 </head>
 <body>
 <div class="app-shell">
-  <nav class="sidebar" id="sidebar"></nav>
+  <aside class="sidebar" id="sidebar"></aside>
   <main class="main-content">
 
     <div class="glass card-pad mb-3">
@@ -123,7 +123,7 @@
             </select>
           </div>
           <div class="col-12" id="cmRecipientPickerWrap" hidden>
-            <label class="adm-label">Choose student(s)</label>
+            <label class="adm-label" for="cmRecipientSearch">Choose student(s)</label>
             <input id="cmRecipientSearch" class="form-control mb-2" type="search" placeholder="Search students by name or email" autocomplete="off">
             <div class="adm-recipient-list" id="cmRecipientList" role="group" aria-label="Students"></div>
             <p class="text-faint mt-1" style="font-size:.76rem" id="cmRecipientCount">0 selected</p>

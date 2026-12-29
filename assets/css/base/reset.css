@@ -20,7 +20,7 @@ html {
 
 body {
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     /* Stops the rubber-band/bounce overscroll effect at the top and bottom
        of the page (Chrome/Edge/Firefox everywhere, and Mobile Safari too
        once the matching viewport-fit meta + env() handling is in place).
@@ -61,6 +61,26 @@ img,
 svg,
 canvas {
     max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+/* Skip link injected by layout.js on shell pages. */
+.skip-link {
+    position: absolute;
+    left: var(--space-3, 0.75rem);
+    top: -100px;
+    z-index: var(--layer-toast, 1200);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-sm, 0.5rem);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+.skip-link:focus {
+    top: var(--space-3, 0.75rem);
 }
 
 a {

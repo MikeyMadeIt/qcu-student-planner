@@ -246,7 +246,7 @@
     box-shadow: var(--focus-ring);
 }
 
-@media (max-width:991px) {
+@media (max-width: 991.98px) {
     .fab-btn {
         bottom: 86px;
     }

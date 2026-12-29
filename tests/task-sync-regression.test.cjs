@@ -13,11 +13,18 @@ test('task ownership trigger migration checks only task columns that exist', () 
   assert.doesNotMatch(body, /syllabus_week_id/i);
 });
 
-test('task modal waits for server success before committing locally or closing', () => {
+test('task modal commits locally first, then syncs in the background', () => {
   const modal = read('assets/js/shared/task-modal.js');
+  const sync = read('assets/js/data/cloud-sync.js');
+  // Local-first is intentional (matches subject modal): save locally, close,
+  // and let cloud-sync push in the background with dirty tracking + retry.
+  assert.match(modal, /DB\.saveTasks\(tasks\) === false[\s\S]*?if \(saveError\)[\s\S]*?return;[\s\S]*?\.hide\(\)/);
+  // The server-sync API remains only as a compatibility fallback, and its
+  // failure still blocks closing with a visible error.
   assert.match(modal, /await DB\.saveTasksAndSync\(tasks\)/);
-  assert.match(modal, /if \(!saveResult\.ok\)[\s\S]*?return;/);
+  assert.match(modal, /if \(!saveResult \|\| !saveResult\.ok\)/);
   assert.match(modal, /Task was not saved:/);
+  assert.match(sync, /markTasksDirty\(list\);\s*trackPush\(pushTasks/);
   assert.doesNotMatch(modal, /syllabusWeekId|tSyllabusWeekId/);
 });
 
@@ -62,9 +69,10 @@ test('admin semester activation uses the Manila academic date consistently', () 
   assert.match(migration, /if not public\.is_admin\(\)/i);
 });
 
-test('subject modal waits for server persistence and reports a single save outcome', () => {
+test('subject modal commits locally first and reports a single save outcome', () => {
   const modal = read('assets/js/shared/subject-modal.js');
   const sync = read('assets/js/data/cloud-sync.js');
+  assert.match(modal, /DB\.saveSubjects\(subjects\) === false[\s\S]*?return;/);
   assert.match(modal, /await DB\.saveSubjectsAndSync\(subjects\)/);
   assert.match(modal, /if \(!saveResult \|\| !saveResult\.ok\)[\s\S]*?return;/);
   assert.match(sync, /Select a valid semester before saving subject/);
