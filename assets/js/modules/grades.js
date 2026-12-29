@@ -2,23 +2,6 @@
 
 // Grade equivalent badge
 
-function gradeEquivBadgeHtml(point) {
-    if (point === null || point === undefined)
-        return '';
-    const row = GRADE_TABLE.slice().sort((a, b) => Math.abs(a.point - point) - Math.abs(b.point - point))[0];
-    if (!row)
-        return '';
-    let cls = 'grade-equiv-badge-blue';
-    if (row.point <= 1.75)
-        cls = 'grade-equiv-badge-green';
-    else if (row.point <= 2.75)
-        cls = 'grade-equiv-badge-blue';
-    else if (row.point === 3.00)
-        cls = 'grade-equiv-badge-amber';
-    else
-        cls = 'grade-equiv-badge-red';
-    return `<span class="grade-equiv-badge ${cls}">${escapeHtml(row.label)}</span>`;
-}
 
 // Data normalization lives in services/gwa.js (normalizeGradeRecord)
 
@@ -49,24 +32,6 @@ function syncGradesWithSubjects() {
 
 // Sparkline trend data (grading period based)
 
-function getSparklineDatapoints(components) {
-    const periodOrder = ['prelim', 'midterm', 'semi', 'pre-final', 'final', 'prefinal'];
-    function periodRank(name) {
-        const n = (name || '').toLowerCase();
-        for (let i = 0; i < periodOrder.length; i++)
-            if (n.includes(periodOrder[i]))
-                return i;
-        return 999;
-    }
-    const sorted = [...components].sort((a, b) => periodRank(a.name) - periodRank(b.name));
-    const points = [];
-    sorted.forEach(c => {
-        const avg = componentAvgPct(c);
-        if (avg !== null)
-            points.push({ label: c.name, pct: Math.round(avg * 10) / 10 });
-    });
-    return points;
-}
 
 // Trend direction
 
@@ -183,7 +148,7 @@ function renderGradeCards() {
     const subs = DB.getSubjects().filter(s => semId && s.semesterId === semId && !s.archived);
     const grades = DB.getGrades().map(normalizeGradeRecord);
     if (!subs.length) {
-        const msg = sem ? `Add subjects in Schedule to start tracking grades for ${sem.schoolYear} · ${sem.name}.` : 'Add subjects in Schedule to start tracking grades.';
+        const msg = sem ? `Add subjects in Schedule to start tracking grades for ${escapeHtml(sem.schoolYear)} · ${escapeHtml(sem.name)}.` : 'Add subjects in Schedule to start tracking grades.';
         wrap.innerHTML = `<div class="col-12"><div class="glass empty-state"><div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-chart-column"></i></div><strong class="empty-state-title">No grades to show yet</strong><span class="empty-state-sub">${msg}</span></div></div>`;
         return;
     }
@@ -259,37 +224,6 @@ function renderGradeCards() {
 
 // SVG Sparkline (inline, below grade display)
 
-function renderSparklineHtml(points) {
-    if (!points || points.length < 2)
-        return '';
-    const W = 280, H = 48, PL = 4, PR = 4, PT = 6, PB = 6;
-    const chartW = W - PL - PR;
-    const chartH = H - PT - PB;
-    const vals = points.map(p => p.pct);
-    const minV = Math.max(0, Math.min(...vals) - 5);
-    const maxV = Math.min(100, Math.max(...vals) + 5);
-    const range = maxV - minV || 1;
-    const toX = i => PL + (i / (points.length - 1)) * chartW;
-    const toY = v => PT + (1 - (v - minV) / range) * chartH;
-    const dir = trendDirection(points);
-    const lineColor = dir === 'up' ? '#34d399' : dir === 'down' ? '#fb7185' : '#94a3b8';
-    const dotColorFn = (pct) => isPassingPct(pct) ? '#34d399' : '#fb7185';
-    const polyPts = points.map((p, i) => `${toX(i).toFixed(1)},${toY(p.pct).toFixed(1)}`).join(' ');
-    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="grade-sparkline-svg" role="img" aria-label="Grade trend sparkline">`;
-    svg += `<polyline points="${polyPts}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
-    points.forEach((p, i) => {
-        const cx = toX(i), cy = toY(p.pct);
-        svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3" fill="${dotColorFn(p.pct)}" stroke="var(--bg,#0a0d16)" stroke-width="1">`;
-        svg += `<title>${escapeHtml(p.label)}: ${p.pct}%</title>`;
-        svg += `</circle>`;
-    });
-    svg += `</svg>`;
-    const dirIcon = dir === 'up' ? '<i class="icon-lucide-chart-no-axes-combined" style="color:#34d399" aria-hidden="true"></i>' : dir === 'down' ? '<i class="icon-lucide-chart-no-axes-column-decreasing" style="color:#fb7185" aria-hidden="true"></i>' : '<i class="icon-lucide-minus" style="color:#94a3b8" aria-hidden="true"></i>';
-    return `<div class="grade-sparkline-wrap">
-    <div class="grade-sparkline-label">${dirIcon} <span>${points[0].pct}% → ${points[points.length - 1].pct}%</span></div>
-    ${svg}
-  </div>`;
-}
 
 let gradeDraft = null, gradeDraftSubjectId = null, gradeDraftSemesterId = null;
 const ASSESS_GRID = 'minmax(0, 1fr) 56px 56px 52px 28px';

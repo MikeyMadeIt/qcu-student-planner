@@ -768,7 +768,7 @@
     color: #fb7185 !important;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .att-legend-label {
         font-size: .66rem;
     }
@@ -1011,7 +1011,7 @@
 }
 
 /* Keep the compact stat-card layout after the dashboard's authoritative base rules. */
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .dash-stats .stat-card {
         min-height: 92px;
         padding: 10px 12px;

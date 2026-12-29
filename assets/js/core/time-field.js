@@ -154,6 +154,8 @@
     }
 
     function initField(field) {
+        if (field.dataset.tfReady === '1') return;
+        field.dataset.tfReady = '1';
         var id = field.dataset.tf;
         var text = document.getElementById(id + 'Text');
         var hidden = document.getElementById(id);
@@ -165,6 +167,11 @@
         var required = field.dataset.required === '1';
         var label = field.dataset.label || 'Time';
         var attempted = false, active = null, navigated = false;
+        // Modal bodies are regenerated on each open; drop any orphaned menu
+        // from a previous open so IDs never duplicate in body.
+        document.querySelectorAll('#' + CSS.escape(id + 'Menu')).forEach(function (node) {
+            if (node !== menu) node.remove();
+        });
         document.body.appendChild(menu);
         function reposition() { if (!menu.hidden) positionMenu(menu, field); }
         function watchPosition() { window.addEventListener('resize', reposition); window.addEventListener('scroll', reposition, true); }

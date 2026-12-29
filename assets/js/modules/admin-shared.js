@@ -14,9 +14,17 @@ export const ACTION_LABELS = {
 };
 
 export function escHtml(s) {
-    const d = document.createElement('div');
-    d.textContent = s || '';
-    return d.innerHTML;
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Sequence guard for list loads: only the most recent call may render, so
+// rapid search/filter changes cannot paint stale rows out of order.
+export function createLoadGuard() {
+    let seq = 0;
+    return {
+        next() { return ++seq; },
+        isCurrent(token) { return token === seq; },
+    };
 }
 
 export function formatDate(value) {
@@ -60,11 +68,8 @@ export function mountAdminTopbar(admin) {
     });
 }
 
-export function renderError(container, message) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-triangle-alert"></i></div>${escHtml(message)}</div>`;
-}
 
-// Same as renderError, plus a Retry button wired to onRetry. Used wherever a failed
+// Error state with a Retry button wired to onRetry. Used wherever a failed
 export function renderErrorWithRetry(container, message, onRetry) {
     container.innerHTML = `<div class="empty-state"><div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-triangle-alert"></i></div>${escHtml(message)}<button type="button" class="btn btn-ghost btn-sm mt-2" id="admErrorRetryBtn"><i class="icon-lucide-rotate-cw" aria-hidden="true"></i> Retry</button></div>`;
     const btn = container.querySelector('#admErrorRetryBtn');
@@ -94,17 +99,3 @@ export function renderAccountDetail(account) {
 }
 
 // The markup for the shared detail modal above identical on every page
-export function userDetailModalMarkup() {
-    return `
-<div class="modal fade" id="userDetailModal" tabindex="-1" aria-modal="true" role="dialog" aria-labelledby="userDetailTitle">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content card-pad">
-      <div class="d-flex justify-content-between align-items-start mb-2">
-        <h5 id="userDetailTitle" class="mb-0">Account details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <dl class="adm-detail-grid" id="userDetailBody"></dl>
-    </div>
-  </div>
-</div>`;
-}

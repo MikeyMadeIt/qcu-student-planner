@@ -254,7 +254,10 @@
     let _supabasePromise = null;
     function getClient() {
         if (!_supabasePromise) {
-            _supabasePromise = import('../core/supabase-client.js').then(m => m.getSupabase());
+            // Do not cache a rejection forever: a transient CDN/import
+            // failure must not disable sync until a full reload.
+            _supabasePromise = import('../core/supabase-client.js').then(m => m.getSupabase())
+                .catch(error => { _supabasePromise = null; throw error; });
         }
         return _supabasePromise;
     }
@@ -1327,7 +1330,10 @@
 
     DB.whenCloudReady = function (fn) {
         if (typeof fn !== 'function') return;
-        DB.cloudReady.then(fn, fn);
+        // Run init whether hydration succeeded or failed, but never let a
+        // throwing page init become an unhandled rejection.
+        DB.cloudReady.then(() => fn(), () => fn())
+            .catch(error => console.error('Page initialization failed', error));
     };
 
     // Settings page: Reset All Data.

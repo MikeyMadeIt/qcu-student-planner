@@ -307,7 +307,7 @@ td {
     vertical-align: middle;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .section-title {
         font-size: .79rem;
     }
@@ -427,14 +427,25 @@ td {
 }
 
 .sched-toggle-btn:hover {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    background: color-mix(in srgb, rgb(var(--accent)) 12%, transparent);
+    color: rgb(var(--accent));
+    border-color: color-mix(in srgb, rgb(var(--accent)) 30%, transparent);
 }
 
 .sched-toggle-btn.active {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+    background: color-mix(in srgb, rgb(var(--accent)) 18%, transparent);
+    color: rgb(var(--accent));
+    border-color: color-mix(in srgb, rgb(var(--accent)) 45%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, rgb(var(--accent)) 20%, transparent);
+}
+
+/* Keep a visible scroll affordance on intentionally scrollable regions. */
+.cur-table-wrap, .adm-table-wrap, .md-table-wrap, .table-responsive {
+    scrollbar-width: thin;
+}
+.cur-table-wrap::-webkit-scrollbar, .adm-table-wrap::-webkit-scrollbar,
+.md-table-wrap::-webkit-scrollbar, .table-responsive::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+    width: 6px;
 }

@@ -1,5 +1,5 @@
 import { StudentService } from '../services/student-service.js';
-import { REPORT_CATEGORY_LABELS, ticketStatusBadge } from './comms-shared.js';
+import { REPORT_CATEGORY_LABELS, ticketStatusBadge, escHtml, formatDateTime, formatShortDate } from './comms-shared.js';
 
 const SUBJECT_MAX = 150;
 const DETAILS_MAX = 4000;
@@ -11,36 +11,15 @@ let detailToken = 0;
 
 const $ = id => document.getElementById(id);
 
-function escHtml(s) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
 
-function formatShortDate(value) {
-    if (!value) return '—';
-    try {
-        return new Date(value).toLocaleDateString([], { month: 'short', day: 'numeric' });
-    } catch (e) {
-        return '—';
-    }
-}
 
 function formatDate(value) {
     if (!value) return '—';
-    try {
-        return new Date(value).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
-    } catch (e) {
-        return '—';
-    }
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function formatDateTime(value) {
-    if (!value) return '—';
-    try {
-        return new Date(value).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    } catch (e) {
-        return '—';
-    }
-}
 
 function categoryLabel(category) {
     return REPORT_CATEGORY_LABELS[category] || category || '—';

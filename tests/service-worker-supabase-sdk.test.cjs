@@ -6,6 +6,9 @@ const vm = require('node:vm');
 
 const workerSource = fs.readFileSync(path.join(__dirname, '../service-worker.js'), 'utf8');
 const sdkUrl = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+// Derive the cache name from the worker so a version bump (the intended
+// invalidation mechanism) does not silently break this suite.
+const expectedCache = workerSource.match(/const CACHE = '([^']+)'/)[1];
 
 function makeWorker(fetchImpl, initialEntries = []) {
     const listeners = {};
@@ -35,17 +38,19 @@ function makeWorker(fetchImpl, initialEntries = []) {
             return entries.delete(getKey(request));
         },
     };
+    const openedCaches = [];
+    const deletedCaches = [];
     const caches = {
         async open(name) {
-            assert.equal(name, 'kyusiyu-planner-v11');
+            openedCaches.push(name);
             return cache;
         },
         async match(request) {
             operations.push(['caches.match', getKey(request)]);
             return clone(entries.get(getKey(request)));
         },
-        async keys() { return ['qcu-planner-v10']; },
-        async delete() { return true; },
+        async keys() { return ['kyusiyu-planner-v0-legacy', expectedCache]; },
+        async delete(name) { deletedCaches.push(name); return true; },
     };
     const self = {
         location: { origin: 'https://qcu-student-planner.vercel.app' },
@@ -58,6 +63,13 @@ function makeWorker(fetchImpl, initialEntries = []) {
     return {
         entries,
         operations,
+        openedCaches,
+        deletedCaches,
+        async activate() {
+            let pending;
+            listeners.activate({ waitUntil(value) { pending = Promise.resolve(value); } });
+            await pending;
+        },
         async fetch(request) {
             let responsePromise;
             listeners.fetch({
@@ -131,6 +143,8 @@ test('valid Supabase SDK network response is returned and cached', async () => {
         headers: [['accept', 'application/javascript, text/javascript;q=0.9, */*;q=0.1']],
     }]);
     assert.equal(await worker.entries.get(sdkUrl).clone().text(), 'valid network SDK');
+    assert.ok(worker.openedCaches.length > 0);
+    assert.ok(worker.openedCaches.every(name => name === expectedCache));
 });
 
 test('redirect mode rejects SDK redirects without caching a response', async () => {
@@ -267,4 +281,10 @@ test('only the exact SDK URL uses the dedicated network-first route', async () =
     assert.equal(networkCalls, 0);
     assert.ok(worker.operations.some(([operation, url]) => operation === 'caches.match' && url === queryUrl));
     assert.ok(!worker.operations.some(([operation, url]) => operation === 'cache.match' && url === queryUrl));
+});
+
+test('activate deletes stale caches and keeps the current one', async () => {
+    const worker = makeWorker(async () => { throw new Error('activate must not fetch'); });
+    await worker.activate();
+    assert.deepEqual(worker.deletedCaches, ['kyusiyu-planner-v0-legacy']);
 });

@@ -91,7 +91,7 @@ function formatSemesterDateRange(startValue, endValue) {
     if (start && end) return `${start} - ${end}`;
     return start || end;
 }
-window.formatSemesterDateRange = formatSemesterDateRange;
+if (typeof window !== 'undefined') window.formatSemesterDateRange = formatSemesterDateRange;
 
 // Format "14:30" -> "2:30 PM"
 

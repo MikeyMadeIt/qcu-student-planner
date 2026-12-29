@@ -856,7 +856,7 @@ body {
     box-shadow: 0 0 0 2px #fb7185 !important;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .sch-day-strip {
         gap: 4px;
     }
@@ -879,12 +879,6 @@ body {
         width: 58px;
         padding-right: 9px;
     }
-    .sch-tl-title {
-        font-size: .84rem;
-    }
-    .sch-next-subject {
-        font-size: .88rem;
-    }
     .sch-day-summary {
         padding: 10px 12px;
     }
@@ -901,27 +895,13 @@ body {
         padding: 12px 13px;
         gap: 10px;
     }
-    .sch-next-badge {
-        width: 30px;
-        height: 30px;
-        font-size: .88rem;
-        border-radius: 4px;
-    }
     .sch-week-label {
         font-size: .8rem;
     }
 }
 
-@media (max-width: 400px) {
-    .sch-tl-left {
-        width: 52px;
-        padding-right: 7px;
-    }
+@media (max-width: 399.98px) {
     .sch-tl-time {
-        padding-right: 7px;
-    }
-    .sch-tl-connector {
-        width: 52px;
         padding-right: 7px;
     }
     .sch-day-name {
@@ -930,15 +910,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sch-next-badge.now,
-    .sch-now-badge {
-        animation: none !important;
-    }
-    .sch-now-fill,
-    .sch-tl-now-fill,
-    .sch-progress-fill {
-        transition: none !important;
-    }
 }
 
 /* SCHEDULE — ADVANCED FEATURES (v2) */
@@ -1249,10 +1220,10 @@ body {
 }
 
 .sch-att-status-btn.active {
-    background: rgba(from var(--att-color) r g b / .12);
-    border-color: var(--att-color);
-    color: var(--att-color);
-    box-shadow: 0 0 0 3px rgba(from var(--att-color) r g b / .12);
+    background: rgba(from var(--att-color, rgb(var(--accent))) r g b / .12);
+    border-color: var(--att-color, rgb(var(--accent)));
+    color: var(--att-color, rgb(var(--accent)));
+    box-shadow: 0 0 0 3px rgba(from var(--att-color, rgb(var(--accent))) r g b / .12);
 }
 
 /* Fallback for browsers without color() */
@@ -1381,7 +1352,7 @@ body {
     min-width: 0;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     /* Topbar — layout now handled by refinement patch below */
     .sch-topbar-left .page-title {
         font-size: 1.15rem;
@@ -1457,7 +1428,7 @@ body {
     }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 399.98px) {
     .sch-tl-left {
         width: 48px;
         padding-right: 6px;
@@ -1478,10 +1449,6 @@ body {
 @media (max-width: 320px) {
     .sch-view-control {
         gap: 0;
-    }
-    .sch-zoom-btn {
-        width: 36px;
-        height: 36px;
     }
     .sch-day-btn {
         padding: 4px 1px;
@@ -1837,42 +1804,7 @@ body {
     gap: 8px;
 }
 
-/* Time fields */
-.sch-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.sch-time-col { min-width: 0; }
-.sch-time-field { position: relative; }
-.sch-time-input { padding-right: 2.6rem; }
-.sch-time-field.has-error .sch-time-input { border-color: #fb7185; }
-.sch-time-btn {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 2.6rem;
-  display: flex; align-items: center; justify-content: center;
-  background: transparent; border: 0; color: var(--text-faint); border-radius: 0 .5rem .5rem 0;
-}
-.sch-time-btn:hover, .sch-time-btn:focus-visible { color: rgb(var(--accent, 36, 87, 214)); }
-.sch-time-menu {
-  position: fixed; z-index: calc(var(--layer-modal) + 5); top: 0; left: 0;
-  min-width: 100%; width: max-content; max-width: 16rem; max-height: 224px;
-  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  background: var(--elevated); color: var(--text); border: 1px solid var(--border);
-  border-radius: .6rem; padding: .25rem; box-shadow: 0 12px 32px rgba(0, 0, 0, .24);
-}
-.sch-time-menu[hidden] { display: none; }
-.sch-time-field[data-time-key="End"] .sch-time-menu { left: auto; right: 0; }
-.sch-time-opt {
-  display: flex; justify-content: space-between; align-items: baseline; gap: .75rem;
-  padding: .55rem .65rem; border-radius: .4rem; font-size: var(--input-font-size);
-  font-weight: 400; cursor: pointer; white-space: nowrap;
-}
-.sch-time-opt-dur { font-size: .72rem; color: var(--text-faint); }
-.sch-time-opt:hover, .sch-time-opt.is-active { background: rgba(var(--accent, 36, 87, 214), .16); }
-.sch-time-opt[aria-selected="true"] { font-weight: 400; color: rgb(var(--accent, 36, 87, 214)); }
-.sch-time-hint { margin: .4rem 0 0; font-size: .75rem; color: var(--text-faint); }
-.sch-time-hint .lucide-icon { margin-right: .15rem; }
 @media (max-width: 575.98px) {
-  .sch-time-opt { padding: .7rem .7rem; }
-}
-
-@media (max-width: 575px) {
     .sch-zoom-btn {
         width: 32px !important;
         height: 32px !important;
@@ -1902,7 +1834,7 @@ body {
     opacity: 1;
 }
 
-@media (max-width: 575px) {
+@media (max-width: 575.98px) {
     .sch-topbar-controls {
         gap: 8px;
     }
@@ -1992,6 +1924,7 @@ body {
 
 .sch-view-menu {
     min-width: 230px;
+    max-width: calc(100vw - 2rem);
     padding: 6px;
     background: var(--elevated) !important;
     border: 1px solid var(--border) !important;

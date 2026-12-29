@@ -7,7 +7,6 @@
  * Styles: assets/css/pages/schedule.css */
 
 function _smToMins(t) { if (!t) return 0; const p = String(t).split(':').map(Number); return p[0] * 60 + p[1]; }
-function _smFromMins(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 
 function ensureSubjectModal() {
     if (document.getElementById('subjectModal')) return;

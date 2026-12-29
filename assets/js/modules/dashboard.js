@@ -7,7 +7,16 @@ function initDashboard() {
     renderAttendanceDonut();
     renderTodaySchedule();
     renderUpcomingTasks();
-    setInterval(() => { renderTodaySchedule(); renderSemesterOverview(); }, 60000);
+    if (window._dashboardRefreshTimer) clearInterval(window._dashboardRefreshTimer);
+    window._dashboardRefreshTimer = setInterval(() => {
+        // Stop once soft navigation has swapped the dashboard out.
+        if (!document.getElementById('dashSemLabel')) {
+            clearInterval(window._dashboardRefreshTimer);
+            window._dashboardRefreshTimer = null;
+            return;
+        }
+        renderTodaySchedule(); renderSemesterOverview();
+    }, 60000);
     if (!window._dashboardAcademicCalendarBound) {
         window._dashboardAcademicCalendarBound = true;
         window.addEventListener('planner:academic-calendar-changed', () => {

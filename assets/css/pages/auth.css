@@ -1269,10 +1269,6 @@ body.auth-page {
         justify-content: flex-start;
     }
 
-    .auth-login-intro {
-        display: none;
-    }
-
     .auth-login-main > .auth-login-card {
         display: contents;
     }
@@ -1361,11 +1357,6 @@ body.auth-page {
         background: var(--auth-elevated);
         border-color: var(--auth-border-strong);
         color: var(--auth-text);
-    }
-
-    .auth-login-card .btn-google:hover:not(:disabled) {
-        background: var(--auth-surface);
-        border-color: var(--auth-border-strong);
     }
 
     .auth-login-card .auth-hint {
@@ -1458,10 +1449,6 @@ body.auth-page {
         display: none;
     }
 
-    .auth-profile-content .auth-field {
-        margin-bottom: 1rem;
-    }
-
     .auth-profile-content .auth-field > label:not(.auth-check) {
         margin-bottom: .4rem;
         font-family: var(--font-sans);
@@ -1470,20 +1457,6 @@ body.auth-page {
         letter-spacing: 0;
         text-transform: none;
         color: var(--auth-text);
-    }
-
-    .auth-profile-content .form-control,
-    .auth-profile-content .form-select {
-        height: 3.15rem;
-    }
-
-    .auth-profile-content .legal-box {
-        height: 14rem;
-        padding: .8rem;
-    }
-
-    .auth-profile-content .legal-block {
-        margin-bottom: 1.1rem;
     }
 
     .auth-profile-content .legal-text p {
@@ -1497,17 +1470,6 @@ body.auth-page {
     .auth-profile-content .legal-text .lg-sub > p,
     .auth-profile-content .legal-text .lg-nested > p {
         font-size: .82rem;
-    }
-
-    .auth-profile-content .auth-check {
-        align-items: center;
-        gap: .65rem;
-        line-height: 1.5;
-    }
-
-    .auth-profile-content .auth-check input[type="checkbox"] {
-        flex: 0 0 1.1rem;
-        margin-top: 0;
     }
 
     .auth-profile-content .auth-submit {
@@ -1646,10 +1608,6 @@ html[data-motion="reduced"] .auth-callback-content .status-icon-loading::before 
         width: 100%;
         gap: 0;
         padding-inline: var(--space-4);
-    }
-
-    .auth-login-intro {
-        display: none;
     }
 
 }

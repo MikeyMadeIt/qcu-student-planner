@@ -1,0 +1,8 @@
+# Repo internals that must not be deployed as static files.
+supabase/
+tests/
+docs/
+.github/
+.rederive/
+*.md
+package.json

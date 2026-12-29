@@ -1,9 +1,8 @@
 // DOM / text helpers (classic script — exposes globals used by all modules)
 
+// Escapes for both element and quoted-attribute contexts (quotes included).
 function escHtml(s) {
-    const d = document.createElement('div');
-    d.textContent = (s == null) ? '' : String(s);
-    return d.innerHTML;
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 window.escapeHtml = escHtml;

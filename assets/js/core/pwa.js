@@ -1,14 +1,22 @@
 /* ---------- INIT ON EVERY PAGE ---------- */
 
-document.addEventListener('DOMContentLoaded', () => {
+// Resolve the worker from this script's own URL so registration works from
+// any page depth (landing, auth, app, admin).
+const SERVICE_WORKER_URL = document.currentScript && document.currentScript.src
+    ? new URL('../../../service-worker.js', document.currentScript.src).href
+    : '../../service-worker.js';
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', registerSW);
+} else {
     registerSW();
-});
+}
 
 /* ---------- PWA ---------- */
 
 function registerSW() {
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('../../service-worker.js').catch(() => { });
+        navigator.serviceWorker.register(SERVICE_WORKER_URL).catch(() => { });
     }
 }
 

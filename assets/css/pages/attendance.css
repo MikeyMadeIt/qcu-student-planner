@@ -627,10 +627,6 @@ html[data-motion="reduced"] .att-stat-card.att-stat-skeleton::after { animation:
     .att-log-date {
         font-size: .64rem;
     }
-    .att-status-badge {
-        font-size: .58rem;
-        padding: 2px 5px;
-    }
 }
 
 @media (max-width: 359.98px) {
@@ -965,12 +961,6 @@ html[data-motion="reduced"] .att-stat-card.att-stat-skeleton::after { animation:
         gap: 6px;
         padding: 7px 8px 6px;
     }
-    .grade-card-code {
-        font-size: .8rem;
-    }
-    .grade-card-pct {
-        font-size: .86rem;
-    }
     .grade-card-gwa {
         font-size: .6rem;
     }
@@ -1015,9 +1005,6 @@ html[data-motion="reduced"] .att-stat-card.att-stat-skeleton::after { animation:
     }
     .grade-card-code {
         font-size: .76rem;
-    }
-    .grade-card-pct {
-        font-size: .8rem;
     }
     .att-log-card {
         gap: 6px;
@@ -1461,20 +1448,6 @@ html[data-motion="reduced"] .att-stat-card.att-stat-skeleton::after { animation:
     .att-log-col-subject {
         font-size: .72rem;
     }
-    .att-status-badge {
-        font-size: .56rem;
-        padding: 2px 5px;
-    }
-    .att-online-chip {
-        font-size: .52rem;
-        padding: 1px 4px;
-        margin-left: 2px;
-    }
-    .att-action-btn {
-        width: 26px;
-        height: 26px;
-        font-size: .68rem;
-    }
 }
 
 @media (max-width: 399.98px) {
@@ -1489,10 +1462,6 @@ html[data-motion="reduced"] .att-stat-card.att-stat-skeleton::after { animation:
     }
     .att-log-col-subject {
         font-size: .68rem;
-    }
-    .att-status-badge {
-        font-size: .52rem;
-        padding: 2px 4px;
     }
 }
 
@@ -2884,7 +2853,7 @@ html[data-motion="reduced"] .att-stat-card.att-stat-skeleton::after { animation:
 
 .att-hm-tooltip {
     position: fixed;
-    z-index: 9999;
+    z-index: var(--layer-toast);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 4px;

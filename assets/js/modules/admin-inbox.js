@@ -1,19 +1,12 @@
 import { requireAdmin } from './admin-guard.js';
 import { AdminService } from '../services/admin-service.js';
-import { escHtml, formatDateTime, mountAdminTopbar, renderErrorWithRetry } from './admin-shared.js';
-import { MESSAGE_CATEGORY_LABELS, MESSAGE_CATEGORY_ICONS, messageCategoryBadge } from './comms-shared.js';
+import { escHtml, formatDateTime, mountAdminTopbar, renderErrorWithRetry, createLoadGuard } from './admin-shared.js';
+import { MESSAGE_CATEGORY_LABELS, MESSAGE_CATEGORY_ICONS, messageCategoryBadge, formatTime } from './comms-shared.js';
 
 const PAGE_SIZE = 10;
 
-function formatTime(value) {
-    if (!value) return '—';
-    try {
-        return new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    } catch (e) {
-        return '—';
-    }
-}
 let currentPage = 1;
+const loadGuard = createLoadGuard();
 let isSending = false;
 
 let selectedStudents = new Map();
@@ -39,7 +32,9 @@ async function loadRows() {
     const dateTo = document.getElementById('admDateTo').value;
     const sort = document.getElementById('admSort').value;
 
+    const token = loadGuard.next();
     const result = await AdminService.listMessages({ search, category, dateFrom, dateTo, sort, page: currentPage, pageSize: PAGE_SIZE });
+    if (!loadGuard.isCurrent(token)) return;
 
     loading.hidden = true;
 

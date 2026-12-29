@@ -1,7 +1,7 @@
 /* Accent values are independent of the selected theme. */
 [data-accent="amber"] {
-    --accent: 36,87,214;
-    --accent-2: 26,66,169;
+    --accent: 180,110,10;
+    --accent-2: 146,88,8;
     --on-accent: #FFFFFF;
 }
 

@@ -71,7 +71,7 @@ async function initCalendar() {
         window._calendarVisibilityListenerBound = true;
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-                fetchUnivEvents().then(() => {
+                fetchUnivEvents().catch(() => {}).then(() => {
                     renderCalendar();
                     if (calSelectedDate)
                         renderAgenda(calSelectedDate);
@@ -102,27 +102,6 @@ function getSubjectColor(subjectObj) {
     return _subjectColorCache[subjectObj.id];
 }
 
-function isDateInSemester(date) {
-    const toDateKey = value => {
-        if (value instanceof Date)
-            return isNaN(value.getTime()) ? null : ymdLocal(value);
-        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
-        if (!match)
-            return null;
-        const year = Number(match[1]);
-        const month = Number(match[2]);
-        const day = Number(match[3]);
-        const localDate = new Date(year, month - 1, day);
-        if (localDate.getFullYear() !== year || localDate.getMonth() !== month - 1 || localDate.getDate() !== day)
-            return null;
-        return ymdLocal(localDate);
-    };
-    const semester = DB.getActiveSemester();
-    const dateKey = toDateKey(date);
-    const startKey = semester && toDateKey(semester.startDate);
-    const endKey = semester && toDateKey(semester.endDate);
-    return !!(dateKey && startKey && endKey && startKey <= dateKey && dateKey <= endKey);
-}
 
 // Unified Event Collection
 
@@ -312,8 +291,10 @@ function toggleFilter(f) {
 function updateFilterUI() {
     ['classes', 'tasks', 'events', 'univ'].forEach(f => {
         const el = document.getElementById('filter-' + f);
-        if (el)
+        if (el) {
             el.classList.toggle('active', calFilters[f]);
+            el.setAttribute('aria-pressed', String(!!calFilters[f]));
+        }
     });
 }
 
@@ -523,7 +504,7 @@ function weekTimetableHtml() {
         ${e.draggable ? `draggable="true" data-drag-type="${e.type}" data-drag-id="${e.id}" data-drag-date="${dl.dateStr}"` : ''}
         role="button" tabindex="0"
         aria-label="${escapeHtml(e.title)}, ${timeLabel}"
-        title="${escapeHtml(e.title)} — ${timeLabel}${e.room ? ' · ' + e.room : ''}">
+        title="${escapeHtml(e.title)} — ${timeLabel}${e.room ? ' · ' + escapeHtml(e.room) : ''}">
         <div class="tt-block-inner ${isShort ? 'tt-block-short' : ''}">
           <div class="tt-block-title">${escapeHtml(e.title)}</div>
           ${!isShort ? `<div class="tt-block-meta">${timeLabelHtml}${e.room ? '<br>' + escapeHtml(e.room) : ''}</div>` : ''}
@@ -723,7 +704,7 @@ function renderAgendaItem(e, dateStr) {
 
 function handleDayEventClick(type, id, date) {
     if (type === 'class')
-        openScheduleModal(id);
+        openSubjectModal(id);
     else if (type === 'task')
         openTaskModal(id);
     else if (type === 'event')
@@ -745,47 +726,6 @@ function openCalendarTaskModal(dateStr) {
 
 // Legacy Day Modal (kept for mobile fallback)
 
-function openDayModal(dateStr) {
-    if (window.innerWidth < 768) {
-        const evts = allEventsForDate(dateStr);
-        const body = document.getElementById('dayModalBody');
-        const d = new Date(dateStr + 'T00:00');
-        const dateLabel = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-        const groups = { class: [], task: [], event: [], univ: [] };
-        evts.forEach(e => { if (groups[e.type])
-            groups[e.type].push(e); });
-        let sectionsHtml = '';
-        const groupDefs = [
-            { key: 'class', label: 'Classes', icon: 'icon-lucide-calendar-days' },
-            { key: 'task', label: 'Tasks', icon: 'icon-lucide-list-check' },
-            { key: 'event', label: 'Events', icon: 'icon-lucide-calendar-days' },
-            { key: 'univ', label: 'University', icon: 'icon-lucide-landmark' }
-        ];
-        groupDefs.forEach(g => {
-            if (!groups[g.key].length)
-                return;
-            sectionsHtml += `<div class="day-modal-section-title"><i class="${g.icon}" aria-hidden="true"></i>${g.label}</div>` +
-                groups[g.key].map(e => renderDayEventRow(e, dateStr)).join('');
-        });
-        if (!sectionsHtml) {
-            sectionsHtml = `<div class="cal-empty-state cal-empty-small"><div class="empty-icon-circle" aria-hidden="true"><i class="icon-lucide-calendar-x-2"></i></div><strong>Nothing scheduled</strong><span>Add an event or task to plan this day.</span></div>`;
-        }
-        body.innerHTML = `
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <h5 class="mb-0">${dateLabel}</h5>
-        <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      ${sectionsHtml}
-      <div class="d-flex gap-2 mt-3 flex-wrap">
-        <button class="btn btn-ghost btn-sm flex-grow-1" onclick="openCalEventModal(null,'${dateStr}');bootstrap.Modal.getInstance(document.getElementById('dayModal')).hide()"><i class="icon-lucide-plus me-1" aria-hidden="true"></i>Add Event</button>
-        <button class="btn btn-ghost btn-sm flex-grow-1" onclick="openCalendarTaskModal('${dateStr}')"><i class="icon-lucide-list-check me-1" aria-hidden="true"></i>Add Task</button>
-      </div>`;
-        new bootstrap.Modal(document.getElementById('dayModal')).show();
-    }
-    else {
-        selectCalDate(dateStr);
-    }
-}
 
 let _touchGhost = null;
 
@@ -1127,129 +1067,6 @@ function hexWithAlpha(hex, alpha) {
     }
 }
 
-// SCHEDULE MODAL (add/edit class)
-
-function openScheduleModal(id, presetDay) {
-    const s = id ? DB.getSubject(id) : null;
-    const sem = DB.getSemester();
-    if (!s && !sem) {
-        Toast.show('The university has not configured an active academic period yet.', 'high', 'icon-lucide-calendar-x-2');
-        return;
-    }
-    const days = s ? s.days : (presetDay ? [presetDay] : []);
-    const color = s ? s.color : DB.colors[0];
-    const body = document.getElementById('calSubjectModalBody');
-    body.innerHTML = `
-    <h5 class="mb-3"><i class="icon-lucide-calendar-days me-2" aria-hidden="true"></i>${s ? 'Edit' : 'Add'} Schedule</h5>
-    <input type="hidden" id="csId" value="${s ? s.id : ''}">
-    <div class="row g-2">
-      <div class="col-md-4"><label>Subject Code</label><input class="form-control" id="csCode" value="${s ? escapeHtml(s.code) : ''}" placeholder="CS101"></div>
-      <div class="col-md-8"><label>Subject Description</label><input class="form-control" id="csDesc" value="${s ? escapeHtml(s.desc) : ''}" placeholder="Introduction to Computing"></div>
-      <div class="col-md-4"><label>Subject Type</label>
-        <select class="form-select" id="csType">${['Lecture', 'Laboratory', 'Seminar', 'Hybrid'].map(t => `<option ${s && s.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      </div>
-      <div class="col-md-4"><label>Units</label><input type="number" step="0.5" class="form-control" id="csUnits" value="${s ? s.units : 3}"></div>
-      <div class="col-12"><label>Days</label>
-        <div class="day-selector" role="group" aria-label="Select class days">
-          ${DAY_NAMES.slice(1).concat(DAY_NAMES[0]).map(d => `
-            <label class="day-chip">
-              <input class="cs-day-check" type="checkbox" value="${d}" id="csday_${d}" ${days.includes(d) ? 'checked' : ''}>
-              <span>${d}</span>
-            </label>`).join('')}
-        </div>
-      </div>
-      <div class="col-md-6">${TimeField.html({ id: 'csStart', label: 'Start Time', value: s ? s.start : '08:00', placeholder: '9:00 AM', required: true })}</div>
-      <div class="col-md-6">${TimeField.html({ id: 'csEnd', label: 'End Time', value: s ? s.end : '09:00', placeholder: '10:30 AM', required: true, after: 'csStart' })}</div>
-      <div class="col-12"><p class="sch-time-hint mb-0" data-start="csStart" data-end="csEnd" aria-live="polite"></p></div>
-      <div class="col-md-4"><label>Room Number</label><input class="form-control" id="csRoom" value="${s ? escapeHtml(s.room) : ''}" placeholder="e.g. 302"></div>
-      <div class="col-md-8"><label>Building</label><input class="form-control" id="csBuilding" value="${s ? escapeHtml(s.building) : ''}" placeholder="e.g. Engineering Building"></div>
-      <div class="col-md-6"><label>Professor</label><input class="form-control" id="csProf" value="${s ? escapeHtml(s.professor) : ''}" placeholder="e.g. Juan Dela Cruz"></div>
-      <div class="col-md-6"><label>Email</label><input type="email" class="form-control" id="csEmail" value="${s ? escapeHtml(s.email) : ''}" placeholder="e.g. juan.delacruz@qcu.edu.ph"></div>
-      <div class="col-md-6"><label>Semester</label><input class="form-control" id="csSemester" value="${s ? escapeHtml(s.semester) : sem.name}" readonly></div>
-      <div class="col-md-6"><label>School Year</label><input class="form-control" id="csYear" value="${s ? escapeHtml(s.schoolYear) : sem.schoolYear}" readonly></div>
-      <div class="col-12"><label>Color Label</label>
-        <div class="color-swatch-group" id="csColorPicker" role="radiogroup" aria-label="Select subject color">
-          ${DB.colors.map(c => `<button type="button" onclick="selectScheduleColor('${c}')" data-cs-color="${c}" class="color-swatch-btn${color === c ? ' is-selected' : ''}" role="radio" aria-checked="${color === c}" aria-label="Color ${c}" style="background:${c}"></button>`).join('')}
-        </div>
-        <input type="hidden" id="csColor" value="${color}">
-      </div>
-      <div class="col-12"><label>Notes</label><textarea class="form-control" id="csNotes" rows="2" placeholder="Optional notes about this subject…">${s ? escapeHtml(s.notes || '') : ''}</textarea></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-accent flex-grow-1" onclick="saveScheduleEntry()"><i class="icon-lucide-check me-1" aria-hidden="true"></i>${s ? 'Update' : 'Save'} Schedule</button>
-      ${s ? `<button class="btn btn-ghost" onclick="deleteScheduleEntry('${s.id}')" aria-label="Delete schedule"><i class="icon-lucide-trash-2" aria-hidden="true"></i></button>` : ''}
-    </div>`;
-
-    TimeField.init(body);
-    new bootstrap.Modal(document.getElementById('calSubjectModal')).show();
-}
-
-function selectScheduleColor(c) {
-    document.getElementById('csColor').value = c;
-    document.querySelectorAll('#csColorPicker .color-swatch-btn').forEach(d => {
-        const isSelected = d.dataset.csColor === c;
-        d.classList.toggle('is-selected', isSelected);
-        d.setAttribute('aria-checked', isSelected ? 'true' : 'false');
-    });
-}
-
-let csSaving = false;
-function saveScheduleEntry() {
-    // Re-entrancy guard against a rapid double-click duplicating the
-    // record before the modal's fade-out finishes.
-    if (csSaving) return;
-    const id = document.getElementById('csId').value;
-    if (!id && !DB.getActiveSemesterId()) {
-        Toast.show('The university has not configured an active academic period yet.', 'high', 'icon-lucide-calendar-x-2');
-        return;
-    }
-    const code = document.getElementById('csCode').value.trim();
-    if (!code) {
-        Toast.show('Subject code is required', 'high', 'icon-lucide-triangle-alert');
-        return;
-    }
-    if (!TimeField.validate(['csStart', 'csEnd'])) return;
-    csSaving = true;
-    const days = [...document.querySelectorAll('.cs-day-check:checked')].map(c => c.value);
-    const semId = DB.getActiveSemesterId();
-    const data = {
-        code, desc: document.getElementById('csDesc').value.trim(),
-        type: document.getElementById('csType').value,
-        units: parseFloat(document.getElementById('csUnits').value) || 0,
-        days, start: document.getElementById('csStart').value, end: document.getElementById('csEnd').value,
-        room: document.getElementById('csRoom').value.trim(), building: document.getElementById('csBuilding').value.trim(),
-        professor: document.getElementById('csProf').value.trim(), email: document.getElementById('csEmail').value.trim(),
-        color: document.getElementById('csColor').value, notes: document.getElementById('csNotes').value.trim(),
-        semester: document.getElementById('csSemester').value.trim(), schoolYear: document.getElementById('csYear').value.trim(),
-    };
-    const subjects = DB.getSubjects();
-    if (id) {
-        const idx = subjects.findIndex(s => s.id === id);
-        subjects[idx] = { ...subjects[idx], ...data };
-    }
-    else {
-        subjects.push({ id: DB.uid(), archived: false, semesterId: semId, section: '', online: false, ...data });
-    }
-    DB.saveSubjects(subjects);
-    bootstrap.Modal.getInstance(document.getElementById('calSubjectModal')).hide();
-    Toast.show(id ? 'Schedule updated' : 'Schedule added');
-    renderCalendar();
-    if (calSelectedDate)
-        renderAgenda(calSelectedDate);
-    csSaving = false;
-}
-
-function deleteScheduleEntry(id) {
-    DB.saveSubjects(DB.getSubjects().filter(x => x.id !== id));
-    const inst = bootstrap.Modal.getInstance(document.getElementById('calSubjectModal'));
-    if (inst)
-        inst.hide();
-    Toast.show('Schedule deleted');
-    renderCalendar();
-    if (calSelectedDate)
-        renderAgenda(calSelectedDate);
-}
-
 let calEventModalColor = EVENT_CAT_COLORS['Event'];
 
 function openCalEventModal(id, presetDate) {
@@ -1352,7 +1169,8 @@ let _univClientPromise = null;
 
 function _getUnivSupabaseClient() {
     if (!_univClientPromise)
-        _univClientPromise = import('../core/supabase-client.js').then(m => m.getSupabase());
+        _univClientPromise = import('../core/supabase-client.js').then(m => m.getSupabase())
+            .catch(error => { _univClientPromise = null; throw error; });
     return _univClientPromise;
 }
 

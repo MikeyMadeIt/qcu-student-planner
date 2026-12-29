@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
 <title>Calendar · Kyusiyu Student Planner</title>
 <script src="../../assets/js/core/app-guard.js"></script>
 <script src="../../assets/js/core/theme.js"></script>
@@ -20,7 +21,7 @@
 </head>
 <body>
 <div class="app-shell">
-  <nav class="sidebar" id="sidebar"></nav>
+  <aside class="sidebar" id="sidebar"></aside>
   <main class="main-content calendar-page">
     <div class="topbar">
       <div><h1 class="page-title">Calendar</h1><p class="page-sub" id="calSubtitle">Classes, tasks, and events in one place</p></div>
@@ -87,22 +88,22 @@
                 <div class="dropdown-menu cal-filter-dropdown dropdown-menu-end p-2" aria-label="Event filters">
                   <div class="cal-filter-header mb-2">Show on Calendar</div>
                   <div class="cal-filter-checks">
-                    <label class="cal-filter-check-item" id="filter-classes" onclick="toggleFilter('classes');return false;">
+                    <label class="cal-filter-check-item" id="filter-classes" role="button" tabindex="0" aria-pressed="true" onclick="toggleFilter('classes');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFilter('classes');}">
                       <span class="cal-filter-dot" style="background:#7C6CF6"></span>
                       <span>Classes</span>
                       <i class="icon-lucide-check cal-filter-check-icon ms-auto" aria-hidden="true"></i>
                     </label>
-                    <label class="cal-filter-check-item" id="filter-tasks" onclick="toggleFilter('tasks');return false;">
+                    <label class="cal-filter-check-item" id="filter-tasks" role="button" tabindex="0" aria-pressed="true" onclick="toggleFilter('tasks');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFilter('tasks');}">
                       <span class="cal-filter-dot" style="background:#B45309"></span>
                       <span>Tasks</span>
                       <i class="icon-lucide-check cal-filter-check-icon ms-auto" aria-hidden="true"></i>
                     </label>
-                    <label class="cal-filter-check-item" id="filter-events" onclick="toggleFilter('events');return false;">
+                    <label class="cal-filter-check-item" id="filter-events" role="button" tabindex="0" aria-pressed="true" onclick="toggleFilter('events');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFilter('events');}">
                       <span class="cal-filter-dot" style="background:#34D399"></span>
                       <span>Events</span>
                       <i class="icon-lucide-check cal-filter-check-icon ms-auto" aria-hidden="true"></i>
                     </label>
-                    <label class="cal-filter-check-item" id="filter-univ" onclick="toggleFilter('univ');return false;">
+                    <label class="cal-filter-check-item" id="filter-univ" role="button" tabindex="0" aria-pressed="true" onclick="toggleFilter('univ');return false;" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFilter('univ');}">
                       <span class="cal-filter-dot" style="background:#4F8CFF"></span>
                       <span>University</span>
                       <i class="icon-lucide-check cal-filter-check-icon ms-auto" aria-hidden="true"></i>

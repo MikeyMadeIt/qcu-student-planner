@@ -524,7 +524,7 @@ a.adm-stat-card:focus-visible {
     border-radius: 50%;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     .adm-dist-row {
         flex-direction: column;
         align-items: stretch;
@@ -616,7 +616,7 @@ a.adm-stat-card:focus-visible {
     white-space: nowrap;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     .adm-compose-row {
         flex-direction: column;
         align-items: stretch;
@@ -670,7 +670,7 @@ a.adm-stat-card:focus-visible {
     height: 260px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     .adm-chart-wrap { height: 200px; }
     .adm-chart-wrap-sm { height: 150px; }
     .adm-chart-wrap-lg { height: 230px; }
@@ -958,7 +958,7 @@ a.adm-stat-card:focus-visible {
     line-height: 1;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     .uev-month-label {
         font-size: .82rem;
     }
@@ -971,7 +971,7 @@ a.adm-stat-card:focus-visible {
     }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 359.98px) {
     /* Extremely narrow screens: icon-only Add button so the row never wraps. */
     .uev-toolbar .uev-add-btn span {
         display: none;
@@ -1106,7 +1106,7 @@ a.adm-stat-card:focus-visible {
     }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479.98px) {
     /* Narrower phones: Event shrinks a bit further, and the icon buttons
        come down only slightly from full size — still a comfortable tap
        target, not a cramped shrink — with the column width recalculated

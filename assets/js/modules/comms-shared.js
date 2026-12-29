@@ -48,3 +48,30 @@ export function ticketCategoryBadge(escHtml, category) {
     const label = REPORT_CATEGORY_LABELS[category] || category || 'Other';
     return `<span class="status-badge">${escHtml(label)}</span>`;
 }
+
+// Shared text/date helpers for inbox, tickets and reports. Invalid dates
+// render as an em dash, never the literal string "Invalid Date".
+export function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+export function formatDateTime(value) {
+    if (!value) return '—';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+export function formatShortDate(value) {
+    if (!value) return '—';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+export function formatTime(value) {
+    if (!value) return '—';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}

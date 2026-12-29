@@ -128,7 +128,7 @@ html { scroll-behavior: smooth; }
 .lp-disclaimer strong { color: var(--text); }
 .lp-copy { color: var(--text-faint); }
 
-@media (max-width: 360px) { .lp-wrap { padding-inline: 1rem; } .lp-hero-title { font-size: 1.85rem; } }
+@media (max-width: 359.98px) { .lp-wrap { padding-inline: 1rem; } .lp-hero-title { font-size: 1.85rem; } }
 
 /* Team strip */
 .lt-marquee { position: relative; overflow-x: auto; overflow-y: hidden; margin-top: var(--space-5); scrollbar-width: none; touch-action: pan-x pan-y; cursor: grab; }
